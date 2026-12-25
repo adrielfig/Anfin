@@ -1,0 +1,30 @@
+name: Update winget
+
+on:
+  release:
+    types: [released] # stable releases only
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to send, such as v1.4.1
+        required: true
+
+permissions: {}
+
+jobs:
+  winget:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Send the new version to microsoft/winget-pkgs
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          # Classic token with the public_repo scope. wingetcreate does not accept the built-in one.
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) { throw "The WINGET_TOKEN secret is missing." }
+          $version = $env:TAG.TrimStart("v")
+          $url = "https://github.com/adrielfig/Anfin/releases/download/$env:TAG/Anfin.exe"
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          .\wingetcreate.exe update adrielfig.Anfin --version $version --urls "$url|x64" --submit --no-open
+          exit $LASTEXITCODE
