@@ -1,0 +1,81 @@
+<div align="center">
+
+<img src="../assets/anfin.png" width="96" alt="">
+
+# Anfin
+
+没有其他声音时自动播放的背景音乐；一有别的声音，它就让位。
+
+[![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
+
+<a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+
+<img src="../assets/preview/zh-CN.png" width="820" alt="系统托盘中的 Anfin 菜单">
+
+**[下载](https://github.com/adrielfig/Anfin/releases/latest)**
+
+</div>
+
+## 功能
+
+- **只在安静时播放**: 打开视频、游戏或通话时，音乐会淡出。安静几秒后，它会从同一位置淡入继续播放。
+- **为每个应用设置规则**: 可以让某个应用暂停音乐、只忽略它的通知，或完全忽略它。例如，忽略 Discord 的通知后，提示音不会打断音乐，而通话会。
+- **兼容会捕获声音的应用**: 回放录制软件和均衡器会重复电脑的声音，使同类播放器不停地暂停又继续。Anfin 能识别并忽略它们。
+- **播放你自己的音乐**: 可选择任意文件夹（包括子文件夹）：MP3、M4A、AAC、FLAC、WAV 和 WMA。随机播放会先把每首歌播放一遍，再开始重复。
+- **轻量**: 只有一个小程序，无需安装，也不需要其他软件。暂停时它会休息。
+- **8 种语言**: 英语、德语、西班牙语、法语、葡萄牙语、中文、日语和韩语。默认跟随 Windows 的语言，也可以自行选择。
+
+## 开始使用
+
+1. 从[最新版本](https://github.com/adrielfig/Anfin/releases/latest)下载 `Anfin.exe`，放进一个单独的文件夹。
+2. 打开它。时钟旁的系统托盘中会出现一个月亮：播放时为金色，休息时为灰色。
+3. 右键点击月亮，选择**选择文件夹…**。双击可暂停或继续。
+
+适用于 64 位 Windows，已在 Windows 10 上测试。程序没有数字签名，首次打开时 Windows 可能会显示警告。
+
+## 默认设置
+
+| 设置 | 默认值 |
+| --- | --- |
+| 文件夹 | 你的“音乐”文件夹 |
+| 音量 | 50% |
+| 随机播放 | 开 |
+| 静音多久后继续 | 8 秒 |
+| 语言 | 与 Windows 相同 |
+| 忽略的应用 | AutumnDeck、FxSound、HasteClip、OBS Studio |
+| 随 Windows 启动 | 关 |
+
+设置保存在程序旁边的 `anfin.ini` 中。要移除 Anfin，请关闭**随 Windows 启动**，然后删除这两个文件。
+
+## 性能测试
+
+| 状态 | CPU（单核） | CPU（整机） | 专用内存 | 工作集 |
+| --- | ---: | ---: | ---: | ---: |
+| 播放中 | 1.32% | 0.33% | 8.2 MB | 23.0 MB |
+| 空闲：其他应用正在播放 | 0.17% | 0.04% | 5.1 MB | 21.1 MB |
+| 空闲：由你暂停 | 0.13% | 0.03% | 5.1 MB | 21.1 MB |
+
+版本 1.0.0，在 Intel Core i5-2400、Windows 10 上每种状态测量 12 秒。播放时的 CPU 占用大部分来自 Windows 自身的音频引擎。结果因电脑和音乐而异。要在你的电脑上测量，请使用 PowerShell 7：
+
+```powershell
+.\scripts\benchmark.ps1 -Music "$HOME\Music"
+```
+
+## 从源代码构建
+
+需要 [Rust](https://rustup.rs) 1.95 或更新版本，以及 Visual Studio 的 C++ 生成工具。
+
+```powershell
+git clone https://github.com/adrielfig/Anfin.git
+cd Anfin
+cargo test
+cargo build --release
+```
+
+程序会生成在 `target\release\anfin.exe`。要添加语言，请编辑 [`src/i18n.rs`](../src/i18n.rs)；编译器会指出缺少的内容。
+
+## 许可证
+
+[MIT](../LICENSE)：可自由使用、修改、分享和销售，只需保留版权声明。

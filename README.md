@@ -1,0 +1,81 @@
+<div align="center">
+
+<img src="assets/anfin.png" width="96" alt="">
+
+# Anfin
+
+Background music that plays when nothing else is making sound, and steps aside when something does.
+
+[![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](LICENSE)
+
+<b>English</b> · <a href="docs/README.de.md">Deutsch</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.pt-BR.md">Português (Brasil)</a> · <a href="docs/README.zh-CN.md">简体中文</a> · <a href="docs/README.ja.md">日本語</a> · <a href="docs/README.ko.md">한국어</a>
+
+<img src="assets/preview/en.png" width="820" alt="The Anfin menu in the system tray">
+
+**[Download](https://github.com/adrielfig/Anfin/releases/latest)**
+
+</div>
+
+## Features
+
+- **Plays only in silence.** Start a video, a game or a call and the music fades out. After a few seconds of silence it fades back in, from the same point.
+- **Rules for each app.** Let an app pause the music, ignore only its notifications, or ignore it completely. With its notifications ignored, a Discord ping does not stop the music, but a call does.
+- **Works with apps that capture audio.** Replay recorders and equalizers repeat the sound of the PC, which makes similar players stop and start over and over. Anfin recognizes them and ignores them.
+- **Your own music.** Choose any folder, subfolders included: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
+- **Light.** One small program, with no installer and no other software needed. It rests while paused.
+- **8 languages.** English, German, Spanish, French, Portuguese, Chinese, Japanese and Korean. It follows the language of Windows, or the one you choose.
+
+## Getting started
+
+1. Download `Anfin.exe` from the [latest release](https://github.com/adrielfig/Anfin/releases/latest) and put it in a folder of its own.
+2. Open it. A moon appears in the system tray, next to the clock: golden while playing, gray while resting.
+3. Right-click the moon and pick **Choose folder…**. Double-click it to pause or resume.
+
+Made for 64-bit Windows and tested on Windows 10. The program is not signed, so Windows may show a warning the first time.
+
+## Default settings
+
+| Setting | Default |
+| --- | --- |
+| Folder | Your Music folder |
+| Volume | 50% |
+| Shuffle | On |
+| Resume after silence of | 8 seconds |
+| Language | Same as Windows |
+| Ignored apps | AutumnDeck, FxSound, HasteClip, OBS Studio |
+| Start with Windows | Off |
+
+Settings are kept in `anfin.ini`, beside the program. To remove Anfin, turn off **Start with Windows** and delete both files.
+
+## Benchmarks
+
+| State | CPU (one core) | CPU (whole PC) | Private memory | Working set |
+| --- | ---: | ---: | ---: | ---: |
+| Playing | 1.32% | 0.33% | 8.2 MB | 23.0 MB |
+| Idle: another app is playing | 0.17% | 0.04% | 5.1 MB | 21.1 MB |
+| Idle: paused by you | 0.13% | 0.03% | 5.1 MB | 21.1 MB |
+
+Version 1.0.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
+
+```powershell
+.\scripts\benchmark.ps1 -Music "$HOME\Music"
+```
+
+## Build from source
+
+You need [Rust](https://rustup.rs) 1.95 or newer and the Visual Studio C++ build tools.
+
+```powershell
+git clone https://github.com/adrielfig/Anfin.git
+cd Anfin
+cargo test
+cargo build --release
+```
+
+The program is created at `target\release\anfin.exe`. To add a language, edit [`src/i18n.rs`](src/i18n.rs); the compiler points out whatever is missing.
+
+## License
+
+[MIT](LICENSE): use, change, share and sell it freely, keeping the copyright notice.

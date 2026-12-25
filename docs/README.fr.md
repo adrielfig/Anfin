@@ -1,0 +1,81 @@
+<div align="center">
+
+<img src="../assets/anfin.png" width="96" alt="">
+
+# Anfin
+
+Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'efface dès que quelque chose démarre.
+
+[![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
+
+<a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+
+<img src="../assets/preview/fr.png" width="820" alt="Le menu d'Anfin dans la zone de notification">
+
+**[Télécharger](https://github.com/adrielfig/Anfin/releases/latest)**
+
+</div>
+
+## Fonctionnalités
+
+- **Ne joue que dans le silence.** Lancez une vidéo, un jeu ou un appel et la musique s'estompe. Après quelques secondes de silence, elle revient en douceur, au même endroit.
+- **Des règles pour chaque application.** Laissez une application mettre la musique en pause, ignorez seulement ses notifications ou ignorez-la complètement. Si vous ignorez les notifications de Discord, une alerte n'arrête pas la musique, mais un appel si.
+- **Compatible avec les applications qui capturent le son.** Les enregistreurs de séquences et les égaliseurs répètent le son du PC, ce qui fait sans cesse s'arrêter et repartir les lecteurs de ce genre. Anfin les reconnaît et les ignore.
+- **Votre propre musique.** Choisissez n'importe quel dossier, sous-dossiers compris : MP3, M4A, AAC, FLAC, WAV et WMA. La lecture aléatoire joue chaque morceau une fois avant de recommencer.
+- **Léger.** Un seul petit programme, sans installation ni autre logiciel. Il se repose pendant les pauses.
+- **8 langues.** Anglais, allemand, espagnol, français, portugais, chinois, japonais et coréen. Anfin suit la langue de Windows ou celle de votre choix.
+
+## Pour commencer
+
+1. Téléchargez `Anfin.exe` depuis la [dernière version](https://github.com/adrielfig/Anfin/releases/latest) et placez-le dans son propre dossier.
+2. Ouvrez-le. Une lune apparaît dans la zone de notification, près de l'horloge : dorée pendant la lecture, grise au repos.
+3. Faites un clic droit sur la lune et choisissez **Choisir le dossier…**. Un double-clic met en pause ou reprend.
+
+Conçu pour Windows 64 bits et testé sous Windows 10. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
+
+## Réglages par défaut
+
+| Réglage | Valeur |
+| --- | --- |
+| Dossier | Votre dossier Musique |
+| Volume | 50 % |
+| Lecture aléatoire | Activée |
+| Reprendre après un silence de | 8 secondes |
+| Langue | Comme Windows |
+| Applications ignorées | AutumnDeck, FxSound, HasteClip, OBS Studio |
+| Démarrer avec Windows | Désactivé |
+
+Les réglages sont conservés dans `anfin.ini`, à côté du programme. Pour retirer Anfin, désactivez **Démarrer avec Windows** et supprimez les deux fichiers.
+
+## Performances
+
+| État | CPU (un cœur) | CPU (tout le PC) | Mémoire privée | Plage de travail |
+| --- | ---: | ---: | ---: | ---: |
+| Lecture | 1,32% | 0,33% | 8,2 MB | 23,0 MB |
+| Au repos : une autre application joue | 0,17% | 0,04% | 5,1 MB | 21,1 MB |
+| Au repos : en pause par vous | 0,13% | 0,03% | 5,1 MB | 21,1 MB |
+
+Version 1.0.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Pour mesurer chez vous, utilisez PowerShell 7 :
+
+```powershell
+.\scripts\benchmark.ps1 -Music "$HOME\Music"
+```
+
+## Compiler depuis les sources
+
+Il faut [Rust](https://rustup.rs) 1.95 ou plus récent et les outils de compilation C++ de Visual Studio.
+
+```powershell
+git clone https://github.com/adrielfig/Anfin.git
+cd Anfin
+cargo test
+cargo build --release
+```
+
+Le programme est créé dans `target\release\anfin.exe`. Pour ajouter une langue, modifiez [`src/i18n.rs`](../src/i18n.rs) ; le compilateur signale ce qui manque.
+
+## Licence
+
+[MIT](../LICENSE) : utilisez-le, modifiez-le, partagez-le et vendez-le librement, en conservant la mention de copyright.

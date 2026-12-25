@@ -1,0 +1,81 @@
+<div align="center">
+
+<img src="../assets/anfin.png" width="96" alt="">
+
+# Anfin
+
+Música de fundo que toca quando nada mais está fazendo som e dá lugar quando algo começa.
+
+[![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
+
+<a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Português (Brasil)</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+
+<img src="../assets/preview/pt-BR.png" width="820" alt="O menu do Anfin na bandeja do sistema">
+
+**[Baixar](https://github.com/adrielfig/Anfin/releases/latest)**
+
+</div>
+
+## Recursos
+
+- **Só toca no silêncio.** Abra um vídeo, um jogo ou uma chamada e a música some aos poucos. Depois de alguns segundos de silêncio, ela volta suavemente, do mesmo ponto.
+- **Regras para cada aplicativo.** Deixe um aplicativo pausar a música, ignore só as notificações dele ou ignore-o por completo. Com as notificações do Discord ignoradas, um aviso não para a música, mas uma chamada para.
+- **Funciona com aplicativos que captam áudio.** Gravadores de replay e equalizadores repetem o som do PC, e isso faz players parecidos pararem e voltarem sem fim. O Anfin os reconhece e ignora.
+- **Sua própria música.** Escolha qualquer pasta, com as subpastas: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
+- **Leve.** Um único programa pequeno, sem instalador e sem precisar de outros softwares. Ele descansa enquanto está pausado.
+- **8 idiomas.** Inglês, alemão, espanhol, francês, português, chinês, japonês e coreano. Segue o idioma do Windows ou o que você escolher.
+
+## Primeiros passos
+
+1. Baixe o `Anfin.exe` da [versão mais recente](https://github.com/adrielfig/Anfin/releases/latest) e coloque-o em uma pasta só dele.
+2. Abra-o. Uma lua aparece na bandeja do sistema, perto do relógio: dourada tocando, cinza em descanso.
+3. Clique na lua com o botão direito e use **Escolher pasta…**. Com dois cliques, você pausa ou continua.
+
+Feito para Windows de 64 bits e testado no Windows 10. O programa não é assinado, então o Windows pode mostrar um aviso na primeira vez.
+
+## Configurações padrão
+
+| Opção | Padrão |
+| --- | --- |
+| Pasta | Sua pasta Músicas |
+| Volume | 50% |
+| Ordem aleatória | Ligada |
+| Voltar após silêncio de | 8 segundos |
+| Idioma | Igual ao Windows |
+| Aplicativos ignorados | AutumnDeck, FxSound, HasteClip, OBS Studio |
+| Iniciar com o Windows | Desligado |
+
+As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anfin, desligue **Iniciar com o Windows** e apague os dois arquivos.
+
+## Desempenho
+
+| Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
+| --- | ---: | ---: | ---: | ---: |
+| Tocando | 1,32% | 0,33% | 8,2 MB | 23,0 MB |
+| Ocioso: outro aplicativo tocando | 0,17% | 0,04% | 5,1 MB | 21,1 MB |
+| Ocioso: pausado por você | 0,13% | 0,03% | 5,1 MB | 21,1 MB |
+
+Versão 1.0.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
+
+```powershell
+.\scripts\benchmark.ps1 -Music "$HOME\Music"
+```
+
+## Compilar o código
+
+Você precisa do [Rust](https://rustup.rs) 1.95 ou mais novo e das ferramentas de compilação C++ do Visual Studio.
+
+```powershell
+git clone https://github.com/adrielfig/Anfin.git
+cd Anfin
+cargo test
+cargo build --release
+```
+
+O programa é criado em `target\release\anfin.exe`. Para adicionar um idioma, edite [`src/i18n.rs`](../src/i18n.rs); o compilador aponta o que faltar.
+
+## Licença
+
+[MIT](../LICENSE): use, modifique, compartilhe e venda livremente, mantendo o aviso de copyright.
