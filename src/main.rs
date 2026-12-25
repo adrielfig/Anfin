@@ -402,7 +402,10 @@ fn watch_other_apps(window: isize) {
 }
 
 fn run() -> Result<()> {
-    let mut config_path = std::env::current_exe().unwrap_or_default().with_file_name("anfin.ini");
+    let exe = std::env::current_exe().unwrap_or_default();
+    // winget opens the program through a link that is in another folder.
+    let exe = std::fs::read_link(&exe).unwrap_or(exe);
+    let mut config_path = exe.with_file_name("anfin.ini");
     let mut uses_own_config = true;
     let mut logging = false;
     let mut args = std::env::args_os().skip(1);

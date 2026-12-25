@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- The settings stay beside the program also when it is opened through a link, as winget does.
+
 ## 1.4.0
 
 - Removed the **Hours** option, to keep the menu simple.
