@@ -24,7 +24,10 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 - **Reglas para cada aplicación.** Deja que una aplicación pause la música, ignora solo sus notificaciones o ignórala por completo. Con las notificaciones de Discord ignoradas, un aviso no detiene la música, pero una llamada sí.
 - **Respeta las llamadas y la pantalla completa.** Sigue en pausa mientras una aplicación usa el micrófono, para que un silencio en la llamada no traiga la música de vuelta, y mientras un juego o una película ocupa la pantalla. Ambas opciones se pueden desactivar, y puedes ignorar el micrófono de cualquier aplicación.
 - **Funciona con aplicaciones que capturan audio.** Los grabadores de repeticiones y los ecualizadores repiten el sonido del PC, y eso hace que reproductores parecidos paren y vuelvan una y otra vez. Anfin los reconoce y los ignora.
-- **Tu propia música.** Elige cualquier carpeta, con sus subcarpetas: MP3, M4A, AAC, FLAC, WAV y WMA. El orden aleatorio reproduce todas las canciones una vez antes de repetir.
+- **Tu propia música.** Añade todas las carpetas que quieras, con sus subcarpetas, y cambia entre ellas en el menú: MP3, M4A, AAC, FLAC, WAV y WMA. El orden aleatorio reproduce todas las canciones una vez antes de repetir.
+- **Volumen parejo y transiciones suaves.** Las canciones fuertes y las bajas suenan a un volumen parecido, y cada una empieza suavemente sobre el final de la anterior.
+- **Noches más tranquilas.** Elige cuándo empieza y termina tu día. Por la noche, la música puede seguir como siempre, sonar más bajo o no sonar.
+- **Atajos de teclado.** Pausa con Ctrl+Alt+F9 y salta de canción con Ctrl+Alt+F10, o elige otras teclas en el menú.
 - **Ligero.** Un programa pequeño, sin instalador y sin necesidad de otro software. Descansa mientras está en pausa.
 - **8 idiomas.** Inglés, alemán, español, francés, portugués, chino, japonés y coreano. Sigue el idioma de Windows o el que elijas.
 
@@ -32,7 +35,7 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 
 1. Descarga `Anfin.exe` de la [última versión](https://github.com/adrielfig/Anfin/releases/latest) y ponlo en una carpeta propia.
 2. Ábrelo. Aparece una luna en la bandeja del sistema, junto al reloj: dorada mientras suena, gris mientras descansa.
-3. Haz clic derecho en la luna y elige **Elegir carpeta…**. Con doble clic pausas o reanudas.
+3. Haz clic derecho en la luna y elige **Carpetas → Añadir carpeta…**. Con doble clic pausas o reanudas.
 
 Hecho para Windows de 64 bits y probado en Windows 10. El programa no está firmado, así que Windows puede mostrar una advertencia la primera vez.
 
@@ -42,13 +45,17 @@ Hecho para Windows de 64 bits y probado en Windows 10. El programa no está firm
 | --- | --- |
 | Carpeta | Tu carpeta Música |
 | Volumen | 50 % |
+| Igualar el volumen de las canciones | Activado |
+| Transición suave entre canciones | Activado |
 | Orden aleatorio | Activado |
-| Volver tras un silencio de | 8 segundos |
+| Aplicaciones ignoradas | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Pausar mientras una aplicación usa el micrófono | Activado, excepto HasteClip y OBS Studio |
 | Pausar en pantalla completa | Activado |
-| Idioma | Igual que Windows |
-| Aplicaciones ignoradas | AutumnDeck, FxSound, HasteClip, OBS Studio |
+| Volver tras un silencio de | 8 segundos |
+| Horario | Día de 8:00 a 22:00, por la noche suena como siempre |
+| Atajos de teclado | Ctrl+Alt+F9, Ctrl+Alt+F10 |
 | Iniciar con Windows | Desactivado |
+| Idioma | Igual que Windows |
 
 La configuración se guarda en `anfin.ini`, junto al programa. Para quitar Anfin, desactiva **Iniciar con Windows** y borra los dos archivos.
 
@@ -56,11 +63,11 @@ La configuración se guarda en `anfin.ini`, junto al programa. Para quitar Anfin
 
 | Estado | CPU (un núcleo) | CPU (todo el PC) | Memoria privada | Espacio de trabajo |
 | --- | ---: | ---: | ---: | ---: |
-| Reproduciendo | 1,52% | 0,38% | 7,5 MB | 22,3 MB |
-| En reposo: suena otra aplicación | 0,29% | 0,07% | 4,9 MB | 20,8 MB |
-| En reposo: en pausa por ti | 0,23% | 0,06% | 4,9 MB | 20,8 MB |
+| Reproduciendo | 1,44% | 0,36% | 8,9 MB | 24,2 MB |
+| En reposo: suena otra aplicación | 0,34% | 0,08% | 5,1 MB | 21,6 MB |
+| En reposo: en pausa por ti | 0,22% | 0,06% | 5,1 MB | 21,6 MB |
 
-Versión 1.1.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Para medir el tuyo, usa PowerShell 7:
+Versión 1.2.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Para medir el tuyo, usa PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

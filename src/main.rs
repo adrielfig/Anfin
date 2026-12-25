@@ -6,19 +6,21 @@
 mod config;
 mod gate;
 mod i18n;
+mod loudness;
 mod menu;
 mod monitor;
 mod player;
 mod playlist;
 mod shell;
 
-use config::{Config, Rule};
+use config::{AtNight, Config, Rule};
 use gate::{Gate, Reason};
 use i18n::{Language, with};
 use monitor::{Monitor, Snapshot};
 use player::{Event, Player};
 use playlist::Playlist;
 use std::cell::RefCell;
+use std::f64::consts::FRAC_PI_2;
 use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
@@ -42,6 +44,7 @@ const FADE_TIMER: usize = 1;
 const FADE_STEP_MS: u32 = 30;
 const FADE_IN_MS: f64 = 1500.0;
 const FADE_OUT_MS: f64 = 400.0;
+const CROSSFADE_MS: f64 = 6000.0;
 
 /// After this long paused, the song is put away to save memory.
 const PUT_AWAY_TIMER: usize = 2;
@@ -75,6 +78,11 @@ struct App {
     running: bool,
     /// From 0, silent, to 1, full volume.
     fade: f64,
+    /// Brings the current song to the same loudness as the others.
+    loudness: f64,
+    /// From 0, when the next song begins over the end of the last, to 1, when it plays alone.
+    crossfade: f64,
+    outgoing_loudness: f64,
     failures: u32,
     retry_at: u64,
 }
@@ -108,9 +116,26 @@ impl App {
         self.enabled && self.gate.playing && self.now() >= self.retry_at
     }
 
-    /// Volume for the player. Squared, so that the steps sound even.
-    fn gain(&self) -> f64 {
-        (self.config.volume as f64 / 100.0).powi(2) * self.fade
+    fn update_volume(&mut self) {
+        let mut volume = self.config.volume as f64 / 100.0;
+        if self.config.at_night == AtNight::PlayQuietly && self.config.is_night(self.snapshot.hour)
+        {
+            volume /= 2.0;
+        }
+        // Squared, so that the steps sound even.
+        let volume = volume.powi(2) * self.fade;
+        // With sine and cosine, both songs together sound as loud as one.
+        let (incoming, outgoing) = (self.crossfade * FRAC_PI_2).sin_cos();
+        self.player.set_volume(volume * self.loudness * incoming);
+        self.player.set_outgoing_volume(volume * self.outgoing_loudness * outgoing);
+    }
+
+    fn measure_loudness(&mut self) {
+        self.loudness = match self.player.song() {
+            Some(song) if self.config.same_loudness => loudness::correction(song),
+            _ => 1.0,
+        };
+        self.log(&format!("loudness: x{:.2}", self.loudness));
     }
 
     fn on_snapshot(&mut self, snapshot: Snapshot) {
@@ -135,6 +160,7 @@ impl App {
         if output_changed && self.player.is_open() {
             self.log("default output changed");
             self.player.put_away();
+            self.end_crossfade();
             if self.running {
                 self.start();
             }
@@ -176,7 +202,11 @@ impl App {
                 self.player.set_song(Some(song), 0.0);
                 self.save();
             }
-            match self.player.play(self.gain()) {
+            if !self.player.is_open() {
+                self.measure_loudness();
+            }
+            self.update_volume();
+            match self.player.play() {
                 Ok(()) => {
                     self.running = true;
                     return;
@@ -195,7 +225,24 @@ impl App {
         self.retry_at = self.now() + RETRY_AFTER_MS;
     }
 
+    /// Begins the next song over the end of the current one.
+    fn begin_crossfade(&mut self) {
+        self.player.make_outgoing();
+        self.outgoing_loudness = self.loudness;
+        self.crossfade = 0.0;
+        self.log("crossfade");
+        self.next_song();
+    }
+
+    fn end_crossfade(&mut self) {
+        self.crossfade = 1.0;
+        self.player.stop_outgoing();
+    }
+
     fn set_folder(&mut self, folder: PathBuf) {
+        if !self.config.folders.contains(&folder) {
+            self.config.folders.push(folder.clone());
+        }
         self.config.folder = folder.clone();
         self.playlist.set_folder(folder);
         self.next_song();
@@ -209,8 +256,13 @@ impl App {
             let _ = unsafe { KillTimer(Some(self.window), PUT_AWAY_TIMER) };
             self.start();
         }
+        let is_ending = self.player.seconds_left().is_some_and(|left| left < CROSSFADE_MS / 1000.0);
+        if self.config.crossfade && self.running && self.should_play() && is_ending {
+            self.begin_crossfade();
+        }
+        self.update_volume();
         let target = if self.should_play() { 1.0 } else { 0.0 };
-        if self.running && self.fade != target {
+        if self.running && (self.fade != target || self.crossfade < 1.0) {
             unsafe { SetTimer(Some(self.window), FADE_TIMER, FADE_STEP_MS, None) };
         }
 
@@ -235,15 +287,20 @@ impl App {
         } else {
             (self.fade - step / FADE_OUT_MS).max(0.0)
         };
-        self.player.set_volume(self.gain());
+        self.crossfade += step / CROSSFADE_MS;
+        if self.crossfade >= 1.0 {
+            self.end_crossfade();
+        }
+        self.update_volume();
 
         if self.fade == 0.0 && !should_play {
             self.player.pause();
+            self.end_crossfade();
             self.running = false;
             self.save();
             unsafe { SetTimer(Some(self.window), PUT_AWAY_TIMER, PUT_AWAY_AFTER_MS, None) };
         }
-        if !self.running || (should_play && self.fade == 1.0) {
+        if !self.running || (should_play && self.fade == 1.0 && self.crossfade == 1.0) {
             let _ = unsafe { KillTimer(Some(self.window), FADE_TIMER) };
         }
     }
@@ -265,6 +322,7 @@ impl App {
             return t.no_songs.into();
         }
         match &self.gate.paused_by {
+            Some(Reason::Night) => t.paused_for_night.into(),
             Some(Reason::Sound(app)) => with(t.paused_for, app),
             Some(Reason::Microphone(app)) => with(t.paused_for_microphone, app),
             Some(Reason::FullScreen(app)) => with(t.paused_for_full_screen, app),
@@ -302,6 +360,11 @@ unsafe extern "system" fn window_proc(window: HWND, msg: u32, wp: WPARAM, lp: LP
         WM_TRAY => match lp.0 as u32 {
             WM_RBUTTONUP | WM_CONTEXTMENU => menu::open(window),
             WM_LBUTTONDBLCLK => menu::pause_or_resume(),
+            _ => {}
+        },
+        WM_HOTKEY => match wp.0 as i32 {
+            shell::PAUSE_SHORTCUT => menu::pause_or_resume(),
+            shell::NEXT_SHORTCUT => menu::next_song(),
             _ => {}
         },
         WM_ALREADY_OPEN => {
@@ -426,10 +489,19 @@ fn run() -> Result<()> {
             enabled: true,
             running: false,
             fade: 0.0,
+            loudness: 1.0,
+            crossfade: 1.0,
+            outgoing_loudness: 1.0,
             failures: 0,
             retry_at: 0,
         };
         APP.set(Some(app));
+
+        with_app(|app| {
+            if !shell::register_shortcuts(window, &app.config.shortcuts) {
+                app.log("another app uses the same shortcuts");
+            }
+        });
 
         // If the program was moved, this corrects its place in the startup list.
         if uses_own_config && shell::starts_with_windows() {

@@ -1,6 +1,6 @@
 //! Plays one song at a time through the media engine of Windows.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
@@ -36,9 +36,12 @@ pub struct Player {
     factory: IMFMediaEngineClassFactory,
     /// None while the song is put away to save memory.
     engine: Option<IMFMediaEngine>,
+    /// The song before, still ending while the current one begins.
+    outgoing: Option<IMFMediaEngine>,
     engine_id: isize,
     song: Option<PathBuf>,
     start_at: Option<f64>,
+    volume: f64,
 }
 
 impl Player {
@@ -55,9 +58,11 @@ impl Player {
                     CLSCTX_INPROC_SERVER,
                 )?,
                 engine: None,
+                outgoing: None,
                 engine_id: 0,
                 song: None,
                 start_at: None,
+                volume: 0.0,
             })
         }
     }
@@ -80,13 +85,31 @@ impl Player {
         }
     }
 
+    /// Leaves the current song playing to its end, making room for the next one.
+    pub fn make_outgoing(&mut self) {
+        self.stop_outgoing();
+        self.outgoing = self.engine.take();
+    }
+
+    pub fn set_outgoing_volume(&self, volume: f64) {
+        if let Some(engine) = &self.outgoing {
+            let _ = unsafe { engine.SetVolume(volume.clamp(0.0, 1.0)) };
+        }
+    }
+
+    pub fn stop_outgoing(&mut self) {
+        if let Some(engine) = self.outgoing.take() {
+            let _ = unsafe { engine.Shutdown() };
+        }
+    }
+
     pub fn is_open(&self) -> bool {
         self.engine.is_some()
     }
 
-    pub fn play(&mut self, volume: f64) -> Result<()> {
+    pub fn play(&mut self) -> Result<()> {
         if self.engine.is_none() {
-            self.engine = Some(self.open(volume)?);
+            self.engine = Some(self.open()?);
         }
         match &self.engine {
             Some(engine) => unsafe { engine.Play() },
@@ -94,31 +117,25 @@ impl Player {
         }
     }
 
-    fn open(&mut self, volume: f64) -> Result<IMFMediaEngine> {
+    fn open(&mut self) -> Result<IMFMediaEngine> {
         let song = self.song.clone().unwrap_or_default();
         self.engine_id += 1;
         let notify: IMFMediaEngineNotify =
             Notify { window: self.window, message: self.message, engine_id: self.engine_id }.into();
         unsafe {
-            // Opened as a stream, because names with "#" or "%" are misread as addresses.
-            let stream = MFCreateFile(
-                MF_ACCESSMODE_READ,
-                MF_OPENMODE_FAIL_IF_NOT_EXIST,
-                MF_FILEFLAGS_NONE,
-                &HSTRING::from(song.as_os_str()),
-            )?;
             let mut attributes = None;
             MFCreateAttributes(&mut attributes, 1)?;
             let attributes: IMFAttributes = attributes.unwrap();
             attributes.SetUnknown(&MF_MEDIA_ENGINE_CALLBACK, &notify)?;
             let engine =
                 self.factory.CreateInstance(MF_MEDIA_ENGINE_AUDIOONLY.0 as u32, &attributes)?;
-            engine.SetVolume(volume)?;
+            engine.SetVolume(self.volume)?;
             // The engine learns the format from the extension of this name.
             let extension = song.extension().unwrap_or_default().to_string_lossy();
-            engine
-                .cast::<IMFMediaEngineEx>()?
-                .SetSourceFromByteStream(&stream, &BSTR::from(format!("song.{extension}")))?;
+            engine.cast::<IMFMediaEngineEx>()?.SetSourceFromByteStream(
+                &open_file(&song)?,
+                &BSTR::from(format!("song.{extension}")),
+            )?;
             Ok(engine)
         }
     }
@@ -129,10 +146,14 @@ impl Player {
         }
     }
 
-    pub fn set_volume(&self, volume: f64) {
-        if let Some(engine) = &self.engine {
-            let _ = unsafe { engine.SetVolume(volume.clamp(0.0, 1.0)) };
+    pub fn set_volume(&mut self, volume: f64) {
+        let volume = volume.clamp(0.0, 1.0);
+        if let Some(engine) = &self.engine
+            && self.volume != volume
+        {
+            let _ = unsafe { engine.SetVolume(volume) };
         }
+        self.volume = volume;
     }
 
     /// Seconds into the song.
@@ -142,6 +163,12 @@ impl Player {
             (None, Some(engine)) => unsafe { engine.GetCurrentTime() },
             (None, None) => 0.0,
         }
+    }
+
+    /// How long the song still has. None if unknown, or if it is too short for a crossfade.
+    pub fn seconds_left(&self) -> Option<f64> {
+        let duration = unsafe { self.engine.as_ref()?.GetDuration() };
+        (duration > 20.0).then(|| duration - self.position())
     }
 
     /// Reads an engine event posted to the window, unless it comes from an earlier song.
@@ -162,8 +189,21 @@ impl Player {
     }
 }
 
+/// Opens a file as a stream, because names with "#" or "%" are misread as addresses.
+pub fn open_file(path: &Path) -> Result<IMFByteStream> {
+    unsafe {
+        MFCreateFile(
+            MF_ACCESSMODE_READ,
+            MF_OPENMODE_FAIL_IF_NOT_EXIST,
+            MF_FILEFLAGS_NONE,
+            &HSTRING::from(path.as_os_str()),
+        )
+    }
+}
+
 impl Drop for Player {
     fn drop(&mut self) {
         self.put_away();
+        self.stop_outgoing();
     }
 }

@@ -2,9 +2,10 @@
 //!
 //! To add an option, add a [`Command`], show it in `menu_items` and carry it out in `run_command`.
 
-use crate::config::{Rule, contains};
+use crate::config::{AtNight, Rule, contains};
 use crate::i18n::{LANGUAGES, with};
 use crate::{App, shell, with_app};
+use std::path::PathBuf;
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, Result};
@@ -19,9 +20,17 @@ enum Command {
     TogglePauseForFullScreen,
     SetVolume(u32),
     SetResumeAfter(u32),
+    ToggleSameLoudness,
+    ToggleCrossfade,
     ToggleShuffle,
-    ChooseFolder,
+    SetFolder(PathBuf),
+    AddFolder,
     OpenFolder,
+    RemoveFolder,
+    SetDayStart(u32),
+    SetDayEnd(u32),
+    SetAtNight(AtNight),
+    SetShortcuts(&'static str),
     ToggleStartWithWindows,
     SetLanguage(String),
     Exit,
@@ -61,7 +70,7 @@ pub fn open(window: HWND) {
         Some(Command::Exit) => {
             let _ = unsafe { DestroyWindow(window) };
         }
-        Some(Command::ChooseFolder) => {
+        Some(Command::AddFolder) => {
             let current = with_app(|app| (app.config.folder.clone(), app.texts().folder_window));
             if let Some((folder, title)) = current
                 && let Some(folder) = shell::pick_folder(window, &folder, title)
@@ -78,6 +87,10 @@ pub fn open(window: HWND) {
 
 pub fn pause_or_resume() {
     with_app(|app| app.run_command(Command::PauseOrResume));
+}
+
+pub fn next_song() {
+    with_app(|app| app.run_command(Command::NextSong));
 }
 
 impl App {
@@ -137,6 +150,47 @@ impl App {
             volume.push(check(&format!("{percent}%"), checked, Command::SetVolume(percent)));
         }
 
+        let mut folders = Vec::new();
+        for folder in &config.folders {
+            let name = folder.file_name().unwrap_or(folder.as_os_str()).to_string_lossy();
+            let checked = *folder == config.folder;
+            folders.push(check(&name, checked, Command::SetFolder(folder.clone())));
+        }
+        folders.push(Separator);
+        folders.push(choice(t.add_folder, Command::AddFolder));
+        folders.push(choice(t.open_folder, Command::OpenFolder));
+        if config.folders.len() > 1 {
+            folders.push(choice(t.remove_folder, Command::RemoveFolder));
+        }
+
+        let mut day_starts = Vec::new();
+        let mut day_ends = Vec::new();
+        for hour in 0..24 {
+            let text = format!("{hour}:00");
+            day_starts.push(check(&text, hour == config.day_starts, Command::SetDayStart(hour)));
+            day_ends.push(check(&text, hour == config.day_ends, Command::SetDayEnd(hour)));
+        }
+        let night =
+            |text, choice| check(text, choice == config.at_night, Command::SetAtNight(choice));
+        let schedule = vec![
+            submenu(&format!("{}\t{}:00", t.day_starts, config.day_starts), day_starts),
+            submenu(&format!("{}\t{}:00", t.day_ends, config.day_ends), day_ends),
+            Separator,
+            label(t.at_night),
+            night(t.night_play, AtNight::Play),
+            night(t.night_quiet, AtNight::PlayQuietly),
+            night(t.night_pause, AtNight::Pause),
+        ];
+
+        let current = shell::shortcuts(&config.shortcuts);
+        let (pause_keys, next_keys) = current.map_or(("", ""), |s| (s.pause, s.next));
+        let mut shortcuts =
+            vec![check(t.shortcuts_off, current.is_none(), Command::SetShortcuts("off"))];
+        for s in &shell::SHORTCUTS {
+            let text = format!("{}  /  {}", s.pause, s.next);
+            shortcuts.push(check(&text, s.pause == pause_keys, Command::SetShortcuts(s.pause)));
+        }
+
         let mut languages = Vec::new();
         for (code, name) in [("auto", t.language_auto)]
             .into_iter()
@@ -146,10 +200,17 @@ impl App {
             languages.push(check(name, checked, Command::SetLanguage(code.into())));
         }
 
+        let pause = if self.enabled { t.pause } else { t.resume };
         vec![
             label(&self.status()),
-            choice(if self.enabled { t.pause } else { t.resume }, Command::PauseOrResume),
-            choice(t.next, Command::NextSong),
+            choice(&format!("{pause}\t{pause_keys}"), Command::PauseOrResume),
+            choice(&format!("{}\t{next_keys}", t.next), Command::NextSong),
+            Separator,
+            submenu(t.folders, folders),
+            submenu(t.volume, volume),
+            check(t.same_loudness, config.same_loudness, Command::ToggleSameLoudness),
+            check(t.crossfade, config.crossfade, Command::ToggleCrossfade),
+            check(t.shuffle, config.shuffle, Command::ToggleShuffle),
             Separator,
             submenu(t.app_sounds, app_sounds),
             submenu(t.microphone, microphone),
@@ -159,12 +220,9 @@ impl App {
                 Command::TogglePauseForFullScreen,
             ),
             submenu(t.resume_after, resume_after),
+            submenu(t.schedule, schedule),
             Separator,
-            submenu(t.volume, volume),
-            check(t.shuffle, config.shuffle, Command::ToggleShuffle),
-            choice(t.choose_folder, Command::ChooseFolder),
-            choice(t.open_folder, Command::OpenFolder),
-            Separator,
+            submenu(t.shortcuts, shortcuts),
             check(
                 t.start_with_windows,
                 shell::starts_with_windows(),
@@ -196,14 +254,32 @@ impl App {
             Command::TogglePauseForFullScreen => {
                 config.pause_for_full_screen = !config.pause_for_full_screen
             }
-            Command::SetVolume(percent) => {
-                config.volume = percent;
-                self.player.set_volume(self.gain());
+            Command::SetVolume(percent) => config.volume = percent,
+            Command::ToggleSameLoudness => {
+                config.same_loudness = !config.same_loudness;
+                self.measure_loudness();
             }
             Command::SetResumeAfter(seconds) => config.resume_after_seconds = seconds,
+            Command::ToggleCrossfade => config.crossfade = !config.crossfade,
             Command::ToggleShuffle => {
                 config.shuffle = !config.shuffle;
                 self.playlist.set_shuffle(config.shuffle);
+            }
+            Command::SetFolder(folder) => self.set_folder(folder),
+            Command::RemoveFolder => {
+                config.folders.retain(|folder| *folder != config.folder);
+                if let Some(folder) = config.folders.first().cloned() {
+                    self.set_folder(folder);
+                }
+            }
+            Command::SetDayStart(hour) => config.day_starts = hour,
+            Command::SetDayEnd(hour) => config.day_ends = hour,
+            Command::SetAtNight(choice) => config.at_night = choice,
+            Command::SetShortcuts(name) => {
+                config.shortcuts = name.into();
+                if !shell::register_shortcuts(self.window, name) {
+                    self.tray.balloon(self.texts().shortcuts_failed);
+                }
             }
             Command::SetLanguage(code) => config.language = code,
             Command::OpenFolder => shell::open_folder(&config.folder),
@@ -212,7 +288,7 @@ impl App {
                     self.tray.balloon(self.texts().startup_failed);
                 }
             }
-            Command::ChooseFolder | Command::Exit => {} // done in `open`
+            Command::AddFolder | Command::Exit => {} // done in `open`
         }
         self.save();
         self.refresh();

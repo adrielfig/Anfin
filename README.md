@@ -24,7 +24,10 @@ Background music that plays when nothing else is making sound, and steps aside w
 - **Rules for each app.** Let an app pause the music, ignore only its notifications, or ignore it completely. With its notifications ignored, a Discord ping does not stop the music, but a call does.
 - **Respects calls and full screen.** It stays paused while an app uses the microphone, so a silent moment in a call does not bring the music back, and while a game or a film fills the screen. Both can be turned off, and any app can be ignored for the microphone.
 - **Works with apps that capture audio.** Replay recorders and equalizers repeat the sound of the PC, which makes similar players stop and start over and over. Anfin recognizes them and ignores them.
-- **Your own music.** Choose any folder, subfolders included: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
+- **Your own music.** Add as many folders as you like, subfolders included, and switch between them in the menu: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
+- **Even and smooth.** Loud and quiet songs play at about the same loudness, and each song begins softly over the end of the last one.
+- **Quieter nights.** Choose when your day starts and ends. At night, the music can go on as usual, play more quietly or not play at all.
+- **Keyboard shortcuts.** Pause with Ctrl+Alt+F9 and skip a song with Ctrl+Alt+F10, or pick other keys in the menu.
 - **Light.** One small program, with no installer and no other software needed. It rests while paused.
 - **8 languages.** English, German, Spanish, French, Portuguese, Chinese, Japanese and Korean. It follows the language of Windows, or the one you choose.
 
@@ -32,7 +35,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 
 1. Download `Anfin.exe` from the [latest release](https://github.com/adrielfig/Anfin/releases/latest) and put it in a folder of its own.
 2. Open it. A moon appears in the system tray, next to the clock: golden while playing, gray while resting.
-3. Right-click the moon and pick **Choose folder…**. Double-click it to pause or resume.
+3. Right-click the moon and pick **Folders → Add folder…**. Double-click it to pause or resume.
 
 Made for 64-bit Windows and tested on Windows 10. The program is not signed, so Windows may show a warning the first time.
 
@@ -42,13 +45,17 @@ Made for 64-bit Windows and tested on Windows 10. The program is not signed, so 
 | --- | --- |
 | Folder | Your Music folder |
 | Volume | 50% |
+| Same loudness for every song | On |
+| Smooth transition between songs | On |
 | Shuffle | On |
-| Resume after silence of | 8 seconds |
+| Ignored apps | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Pause while an app uses the microphone | On, ignoring HasteClip and OBS Studio |
 | Pause in full screen | On |
-| Language | Same as Windows |
-| Ignored apps | AutumnDeck, FxSound, HasteClip, OBS Studio |
+| Resume after silence of | 8 seconds |
+| Hours | Day from 8:00 to 22:00, playing as usual at night |
+| Keyboard shortcuts | Ctrl+Alt+F9, Ctrl+Alt+F10 |
 | Start with Windows | Off |
+| Language | Same as Windows |
 
 Settings are kept in `anfin.ini`, beside the program. To remove Anfin, turn off **Start with Windows** and delete both files.
 
@@ -56,11 +63,11 @@ Settings are kept in `anfin.ini`, beside the program. To remove Anfin, turn off 
 
 | State | CPU (one core) | CPU (whole PC) | Private memory | Working set |
 | --- | ---: | ---: | ---: | ---: |
-| Playing | 1.52% | 0.38% | 7.5 MB | 22.3 MB |
-| Idle: another app is playing | 0.29% | 0.07% | 4.9 MB | 20.8 MB |
-| Idle: paused by you | 0.23% | 0.06% | 4.9 MB | 20.8 MB |
+| Playing | 1.44% | 0.36% | 8.9 MB | 24.2 MB |
+| Idle: another app is playing | 0.34% | 0.08% | 5.1 MB | 21.6 MB |
+| Idle: paused by you | 0.22% | 0.06% | 5.1 MB | 21.6 MB |
 
-Version 1.1.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
+Version 1.2.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

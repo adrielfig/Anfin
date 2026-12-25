@@ -1,9 +1,10 @@
-//! The tray icon, the folder window and starting with Windows.
+//! The tray icon, the folder window, keyboard shortcuts and starting with Windows.
 
 use std::path::{Path, PathBuf};
 use windows::Win32::Foundation::{ERROR_SUCCESS, HWND};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::System::Registry::*;
+use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, Result, w};
@@ -127,6 +128,60 @@ pub fn open_folder(path: &Path) {
     let path = HSTRING::from(path.as_os_str());
     unsafe {
         ShellExecuteW(None, w!("open"), &path, None, None, SW_SHOWNORMAL);
+    }
+}
+
+pub struct Shortcuts {
+    pub pause: &'static str,
+    pub next: &'static str,
+    modifiers: HOT_KEY_MODIFIERS,
+    pause_key: VIRTUAL_KEY,
+    next_key: VIRTUAL_KEY,
+}
+
+pub static SHORTCUTS: [Shortcuts; 3] = [
+    Shortcuts {
+        pause: "Ctrl+Alt+F9",
+        next: "Ctrl+Alt+F10",
+        modifiers: HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0),
+        pause_key: VK_F9,
+        next_key: VK_F10,
+    },
+    Shortcuts {
+        pause: "Ctrl+Shift+F9",
+        next: "Ctrl+Shift+F10",
+        modifiers: HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_SHIFT.0),
+        pause_key: VK_F9,
+        next_key: VK_F10,
+    },
+    Shortcuts {
+        pause: "Ctrl+Alt+PageUp",
+        next: "Ctrl+Alt+PageDown",
+        modifiers: HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0),
+        pause_key: VK_PRIOR,
+        next_key: VK_NEXT,
+    },
+];
+
+pub const PAUSE_SHORTCUT: i32 = 1;
+pub const NEXT_SHORTCUT: i32 = 2;
+
+pub fn shortcuts(name: &str) -> Option<&'static Shortcuts> {
+    SHORTCUTS.iter().find(|s| s.pause == name)
+}
+
+/// Replaces the current shortcuts. False if another app already uses the new ones.
+pub fn register_shortcuts(window: HWND, name: &str) -> bool {
+    unsafe {
+        let _ = UnregisterHotKey(Some(window), PAUSE_SHORTCUT);
+        let _ = UnregisterHotKey(Some(window), NEXT_SHORTCUT);
+        let Some(s) = shortcuts(name) else {
+            return true;
+        };
+        let register = |id, key: VIRTUAL_KEY| {
+            RegisterHotKey(Some(window), id, s.modifiers | MOD_NOREPEAT, key.0 as u32).is_ok()
+        };
+        register(PAUSE_SHORTCUT, s.pause_key) & register(NEXT_SHORTCUT, s.next_key)
     }
 }
 

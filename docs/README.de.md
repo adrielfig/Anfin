@@ -24,7 +24,10 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 - **Regeln für jede App.** Eine App darf die Musik pausieren, nur ihre Benachrichtigungen werden ignoriert oder sie wird ganz ignoriert. Sind die Benachrichtigungen von Discord ignoriert, stoppt ein Hinweiston die Musik nicht, ein Anruf schon.
 - **Nimmt Rücksicht auf Anrufe und Vollbild.** Die Musik bleibt pausiert, solange eine App das Mikrofon verwendet, damit sie in einer Gesprächspause nicht zurückkommt, und solange ein Spiel oder Film den Bildschirm füllt. Beides lässt sich abschalten, und beim Mikrofon kann jede App ignoriert werden.
 - **Funktioniert mit Apps, die Ton aufnehmen.** Replay-Rekorder und Equalizer geben den Ton des PCs wieder, sodass ähnliche Player ständig stoppen und starten. Anfin erkennt und ignoriert sie.
-- **Deine eigene Musik.** Wähle einen beliebigen Ordner, auch mit Unterordnern: MP3, M4A, AAC, FLAC, WAV und WMA. Die Zufallswiedergabe spielt jeden Titel einmal, bevor sich etwas wiederholt.
+- **Deine eigene Musik.** Füge beliebig viele Ordner hinzu, auch mit Unterordnern, und wechsle im Menü zwischen ihnen: MP3, M4A, AAC, FLAC, WAV und WMA. Die Zufallswiedergabe spielt jeden Titel einmal, bevor sich etwas wiederholt.
+- **Ausgeglichen und fließend.** Laute und leise Titel klingen etwa gleich laut, und jeder Titel beginnt sanft über dem Ende des vorigen.
+- **Ruhigere Nächte.** Lege fest, wann dein Tag beginnt und endet. Nachts spielt die Musik wie gewohnt, leiser oder gar nicht.
+- **Tastenkürzel.** Pausiere mit Ctrl+Alt+F9 und überspringe einen Titel mit Ctrl+Alt+F10, oder wähle im Menü andere Tasten.
 - **Sparsam.** Ein kleines Programm ohne Installation und ohne weitere Software. In der Pause ruht es.
 - **8 Sprachen.** Englisch, Deutsch, Spanisch, Französisch, Portugiesisch, Chinesisch, Japanisch und Koreanisch. Anfin folgt der Sprache von Windows oder deiner Auswahl.
 
@@ -32,7 +35,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 
 1. Lade `Anfin.exe` aus der [neuesten Version](https://github.com/adrielfig/Anfin/releases/latest) herunter und lege sie in einen eigenen Ordner.
 2. Öffne sie. Im Infobereich neben der Uhr erscheint ein Mond: golden beim Spielen, grau in Ruhe.
-3. Klicke mit der rechten Maustaste auf den Mond und wähle **Ordner auswählen…**. Ein Doppelklick pausiert oder setzt fort.
+3. Klicke mit der rechten Maustaste auf den Mond und wähle **Ordner → Ordner hinzufügen…**. Ein Doppelklick pausiert oder setzt fort.
 
 Für 64-Bit-Windows, getestet unter Windows 10. Das Programm ist nicht signiert, daher zeigt Windows beim ersten Start eventuell eine Warnung.
 
@@ -42,13 +45,17 @@ Für 64-Bit-Windows, getestet unter Windows 10. Das Programm ist nicht signiert,
 | --- | --- |
 | Ordner | Dein Musikordner |
 | Lautstärke | 50 % |
+| Gleiche Lautstärke für alle Titel | Ein |
+| Sanfter Übergang zwischen Titeln | Ein |
 | Zufallswiedergabe | Ein |
-| Fortsetzen nach Stille von | 8 Sekunden |
+| Ignorierte Apps | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Pausieren, während eine App das Mikrofon verwendet | Ein, außer HasteClip und OBS Studio |
 | Bei Vollbild pausieren | Ein |
-| Sprache | Wie Windows |
-| Ignorierte Apps | AutumnDeck, FxSound, HasteClip, OBS Studio |
+| Fortsetzen nach Stille von | 8 Sekunden |
+| Uhrzeiten | Tag von 8:00 bis 22:00, nachts normale Wiedergabe |
+| Tastenkürzel | Ctrl+Alt+F9, Ctrl+Alt+F10 |
 | Mit Windows starten | Aus |
+| Sprache | Wie Windows |
 
 Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit Windows starten** ausschalten und beide Dateien löschen.
 
@@ -56,11 +63,11 @@ Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit 
 
 | Zustand | CPU (ein Kern) | CPU (ganzer PC) | Privater Speicher | Arbeitssatz |
 | --- | ---: | ---: | ---: | ---: |
-| Wiedergabe | 1,52% | 0,38% | 7,5 MB | 22,3 MB |
-| Leerlauf: eine andere App spielt | 0,29% | 0,07% | 4,9 MB | 20,8 MB |
-| Leerlauf: von dir pausiert | 0,23% | 0,06% | 4,9 MB | 20,8 MB |
+| Wiedergabe | 1,44% | 0,36% | 8,9 MB | 24,2 MB |
+| Leerlauf: eine andere App spielt | 0,34% | 0,08% | 5,1 MB | 21,6 MB |
+| Leerlauf: von dir pausiert | 0,22% | 0,06% | 5,1 MB | 21,6 MB |
 
-Version 1.1.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
+Version 1.2.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

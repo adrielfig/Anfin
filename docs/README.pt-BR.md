@@ -24,7 +24,10 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 - **Regras para cada aplicativo.** Deixe um aplicativo pausar a música, ignore só as notificações dele ou ignore-o por completo. Com as notificações do Discord ignoradas, um aviso não para a música, mas uma chamada para.
 - **Respeita chamadas e tela cheia.** A música continua pausada enquanto um aplicativo usa o microfone, para não voltar em um momento de silêncio da chamada, e enquanto um jogo ou filme ocupa a tela. As duas opções podem ser desligadas, e dá para ignorar o microfone de qualquer aplicativo.
 - **Funciona com aplicativos que captam áudio.** Gravadores de replay e equalizadores repetem o som do PC, e isso faz players parecidos pararem e voltarem sem fim. O Anfin os reconhece e ignora.
-- **Sua própria música.** Escolha qualquer pasta, com as subpastas: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
+- **Sua própria música.** Adicione quantas pastas quiser, com as subpastas, e troque entre elas no menu: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
+- **Volume equilibrado e transição suave.** Músicas altas e baixas tocam com um volume parecido, e cada uma começa suavemente sobre o fim da anterior.
+- **Noites mais tranquilas.** Escolha quando o seu dia começa e termina. À noite, a música pode tocar normalmente, mais baixo ou não tocar.
+- **Atalhos de teclado.** Pause com Ctrl+Alt+F9 e pule a música com Ctrl+Alt+F10, ou escolha outras teclas no menu.
 - **Leve.** Um único programa pequeno, sem instalador e sem precisar de outros softwares. Ele descansa enquanto está pausado.
 - **8 idiomas.** Inglês, alemão, espanhol, francês, português, chinês, japonês e coreano. Segue o idioma do Windows ou o que você escolher.
 
@@ -32,7 +35,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 
 1. Baixe o `Anfin.exe` da [versão mais recente](https://github.com/adrielfig/Anfin/releases/latest) e coloque-o em uma pasta só dele.
 2. Abra-o. Uma lua aparece na bandeja do sistema, perto do relógio: dourada tocando, cinza em descanso.
-3. Clique na lua com o botão direito e use **Escolher pasta…**. Com dois cliques, você pausa ou continua.
+3. Clique na lua com o botão direito e use **Pastas → Adicionar pasta…**. Com dois cliques, você pausa ou continua.
 
 Feito para Windows de 64 bits e testado no Windows 10. O programa não é assinado, então o Windows pode mostrar um aviso na primeira vez.
 
@@ -42,13 +45,17 @@ Feito para Windows de 64 bits e testado no Windows 10. O programa não é assina
 | --- | --- |
 | Pasta | Sua pasta Músicas |
 | Volume | 50% |
+| Igualar o volume das músicas | Ligado |
+| Transição suave entre músicas | Ligado |
 | Ordem aleatória | Ligada |
-| Voltar após silêncio de | 8 segundos |
+| Aplicativos ignorados | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Pausar enquanto um aplicativo usa o microfone | Ligado, exceto HasteClip e OBS Studio |
 | Pausar em tela cheia | Ligado |
-| Idioma | Igual ao Windows |
-| Aplicativos ignorados | AutumnDeck, FxSound, HasteClip, OBS Studio |
+| Voltar após silêncio de | 8 segundos |
+| Horários | Dia das 8:00 às 22:00, tocando normalmente à noite |
+| Atalhos de teclado | Ctrl+Alt+F9, Ctrl+Alt+F10 |
 | Iniciar com o Windows | Desligado |
+| Idioma | Igual ao Windows |
 
 As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anfin, desligue **Iniciar com o Windows** e apague os dois arquivos.
 
@@ -56,11 +63,11 @@ As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anf
 
 | Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
 | --- | ---: | ---: | ---: | ---: |
-| Tocando | 1,52% | 0,38% | 7,5 MB | 22,3 MB |
-| Ocioso: outro aplicativo tocando | 0,29% | 0,07% | 4,9 MB | 20,8 MB |
-| Ocioso: pausado por você | 0,23% | 0,06% | 4,9 MB | 20,8 MB |
+| Tocando | 1,44% | 0,36% | 8,9 MB | 24,2 MB |
+| Ocioso: outro aplicativo tocando | 0,34% | 0,08% | 5,1 MB | 21,6 MB |
+| Ocioso: pausado por você | 0,22% | 0,06% | 5,1 MB | 21,6 MB |
 
-Versão 1.1.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
+Versão 1.2.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

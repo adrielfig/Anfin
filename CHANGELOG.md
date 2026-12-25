@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Keyboard shortcuts to pause and to skip a song: Ctrl+Alt+F9 and Ctrl+Alt+F10, or others from the menu.
+- Every song plays at about the same loudness.
+- Smooth transition: the next song begins over the end of the last one.
+- Hours: at night, the music can play more quietly or not at all.
+- Several folders, to switch between them in the menu.
+
 ## 1.1.0
 
 - Stays paused while an app uses the microphone, so that silence in a call does not bring the music back. Apps can be ignored in the **Microphone** menu.
