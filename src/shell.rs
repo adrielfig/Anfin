@@ -132,57 +132,67 @@ pub fn open_folder(path: &Path) {
 }
 
 pub struct Shortcuts {
+    pub name: &'static str,
     pub pause: &'static str,
     pub next: &'static str,
+    pub volume_down: &'static str,
+    pub volume_up: &'static str,
     modifiers: HOT_KEY_MODIFIERS,
-    pause_key: VIRTUAL_KEY,
-    next_key: VIRTUAL_KEY,
+    /// The keys for the actions above, in the same order.
+    keys: [VIRTUAL_KEY; 4],
 }
 
 pub static SHORTCUTS: [Shortcuts; 3] = [
     Shortcuts {
+        name: "Ctrl+Alt + F9 / F10 / F11 / F12",
         pause: "Ctrl+Alt+F9",
         next: "Ctrl+Alt+F10",
+        volume_down: "Ctrl+Alt+F11",
+        volume_up: "Ctrl+Alt+F12",
         modifiers: HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0),
-        pause_key: VK_F9,
-        next_key: VK_F10,
+        keys: [VK_F9, VK_F10, VK_F11, VK_F12],
     },
     Shortcuts {
+        name: "Ctrl+Shift + F9 / F10 / F11 / F12",
         pause: "Ctrl+Shift+F9",
         next: "Ctrl+Shift+F10",
+        volume_down: "Ctrl+Shift+F11",
+        volume_up: "Ctrl+Shift+F12",
         modifiers: HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_SHIFT.0),
-        pause_key: VK_F9,
-        next_key: VK_F10,
+        keys: [VK_F9, VK_F10, VK_F11, VK_F12],
     },
     Shortcuts {
+        name: "Ctrl+Alt + PageUp / PageDown / End / Home",
         pause: "Ctrl+Alt+PageUp",
         next: "Ctrl+Alt+PageDown",
+        volume_down: "Ctrl+Alt+End",
+        volume_up: "Ctrl+Alt+Home",
         modifiers: HOT_KEY_MODIFIERS(MOD_CONTROL.0 | MOD_ALT.0),
-        pause_key: VK_PRIOR,
-        next_key: VK_NEXT,
+        keys: [VK_PRIOR, VK_NEXT, VK_END, VK_HOME],
     },
 ];
 
-pub const PAUSE_SHORTCUT: i32 = 1;
-pub const NEXT_SHORTCUT: i32 = 2;
-
-pub fn shortcuts(name: &str) -> Option<&'static Shortcuts> {
-    SHORTCUTS.iter().find(|s| s.pause == name)
+pub fn shortcuts(pause: &str) -> Option<&'static Shortcuts> {
+    SHORTCUTS.iter().find(|s| s.pause == pause)
 }
 
-/// Replaces the current shortcuts. False if another app already uses the new ones.
-pub fn register_shortcuts(window: HWND, name: &str) -> bool {
+/// Replaces the current shortcuts. False if another app already uses some of the new ones.
+/// The window gets `WM_HOTKEY` with the place of the key in `keys`.
+pub fn register_shortcuts(window: HWND, pause: &str) -> bool {
+    let mut all_free = true;
     unsafe {
-        let _ = UnregisterHotKey(Some(window), PAUSE_SHORTCUT);
-        let _ = UnregisterHotKey(Some(window), NEXT_SHORTCUT);
-        let Some(s) = shortcuts(name) else {
-            return true;
-        };
-        let register = |id, key: VIRTUAL_KEY| {
-            RegisterHotKey(Some(window), id, s.modifiers | MOD_NOREPEAT, key.0 as u32).is_ok()
-        };
-        register(PAUSE_SHORTCUT, s.pause_key) & register(NEXT_SHORTCUT, s.next_key)
+        for id in 0..4 {
+            let _ = UnregisterHotKey(Some(window), id);
+        }
+        if let Some(s) = shortcuts(pause) {
+            for (id, key) in s.keys.iter().enumerate() {
+                let modifiers = s.modifiers | MOD_NOREPEAT;
+                all_free &=
+                    RegisterHotKey(Some(window), id as i32, modifiers, key.0 as u32).is_ok();
+            }
+        }
     }
+    all_free
 }
 
 const RUN_KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");

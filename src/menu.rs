@@ -19,6 +19,7 @@ enum Command {
     TogglePauseForMicrophone,
     TogglePauseForFullScreen,
     SetVolume(u32),
+    ChangeVolume(i32),
     SetResumeAfter(u32),
     ToggleSameLoudness,
     ToggleCrossfade,
@@ -89,8 +90,16 @@ pub fn pause_or_resume() {
     with_app(|app| app.run_command(Command::PauseOrResume));
 }
 
-pub fn next_song() {
-    with_app(|app| app.run_command(Command::NextSong));
+/// Carries out the shortcut with this place in `shell::Shortcuts::keys`.
+pub fn run_shortcut(place: usize) {
+    let command = match place {
+        0 => Command::PauseOrResume,
+        1 => Command::NextSong,
+        2 => Command::ChangeVolume(-10),
+        3 => Command::ChangeVolume(10),
+        _ => return,
+    };
+    with_app(|app| app.run_command(command));
 }
 
 impl App {
@@ -144,7 +153,20 @@ impl App {
             resume_after.push(check(&text, checked, Command::SetResumeAfter(seconds)));
         }
 
-        let mut volume = Vec::new();
+        let current = shell::shortcuts(&config.shortcuts);
+        let keys = |keys: fn(&shell::Shortcuts) -> &'static str| current.map_or("", keys);
+
+        let mut volume = vec![
+            choice(
+                &format!("{}\t{}", t.volume_up, keys(|s| s.volume_up)),
+                Command::ChangeVolume(10),
+            ),
+            choice(
+                &format!("{}\t{}", t.volume_down, keys(|s| s.volume_down)),
+                Command::ChangeVolume(-10),
+            ),
+            Separator,
+        ];
         for percent in (10..=100).step_by(10) {
             let checked = percent == config.volume;
             volume.push(check(&format!("{percent}%"), checked, Command::SetVolume(percent)));
@@ -182,13 +204,11 @@ impl App {
             night(t.night_pause, AtNight::Pause),
         ];
 
-        let current = shell::shortcuts(&config.shortcuts);
-        let (pause_keys, next_keys) = current.map_or(("", ""), |s| (s.pause, s.next));
         let mut shortcuts =
             vec![check(t.shortcuts_off, current.is_none(), Command::SetShortcuts("off"))];
         for s in &shell::SHORTCUTS {
-            let text = format!("{}  /  {}", s.pause, s.next);
-            shortcuts.push(check(&text, s.pause == pause_keys, Command::SetShortcuts(s.pause)));
+            let checked = s.pause == config.shortcuts;
+            shortcuts.push(check(s.name, checked, Command::SetShortcuts(s.pause)));
         }
 
         let mut languages = Vec::new();
@@ -203,8 +223,8 @@ impl App {
         let pause = if self.enabled { t.pause } else { t.resume };
         vec![
             label(&self.status()),
-            choice(&format!("{pause}\t{pause_keys}"), Command::PauseOrResume),
-            choice(&format!("{}\t{next_keys}", t.next), Command::NextSong),
+            choice(&format!("{pause}\t{}", keys(|s| s.pause)), Command::PauseOrResume),
+            choice(&format!("{}\t{}", t.next, keys(|s| s.next)), Command::NextSong),
             Separator,
             submenu(t.folders, folders),
             submenu(t.volume, volume),
@@ -255,6 +275,9 @@ impl App {
                 config.pause_for_full_screen = !config.pause_for_full_screen
             }
             Command::SetVolume(percent) => config.volume = percent,
+            Command::ChangeVolume(step) => {
+                config.volume = config.volume.saturating_add_signed(step).clamp(10, 100)
+            }
             Command::ToggleSameLoudness => {
                 config.same_loudness = !config.same_loudness;
                 self.measure_loudness();

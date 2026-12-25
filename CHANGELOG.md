@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0-beta.1
+
+- Keyboard shortcuts for the volume: Ctrl+Alt+F11 lowers it and Ctrl+Alt+F12 raises it, 10% at a time. The other sets of shortcuts have them too.
+
 ## 1.2.0
 
 - Keyboard shortcuts to pause and to skip a song: Ctrl+Alt+F9 and Ctrl+Alt+F10, or others from the menu.

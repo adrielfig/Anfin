@@ -362,11 +362,7 @@ unsafe extern "system" fn window_proc(window: HWND, msg: u32, wp: WPARAM, lp: LP
             WM_LBUTTONDBLCLK => menu::pause_or_resume(),
             _ => {}
         },
-        WM_HOTKEY => match wp.0 as i32 {
-            shell::PAUSE_SHORTCUT => menu::pause_or_resume(),
-            shell::NEXT_SHORTCUT => menu::next_song(),
-            _ => {}
-        },
+        WM_HOTKEY => menu::run_shortcut(wp.0),
         WM_ALREADY_OPEN => {
             with_app(|app| app.tray.balloon(app.texts().already_open));
         }
