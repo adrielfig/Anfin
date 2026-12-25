@@ -20,6 +20,7 @@ enum Command {
     TogglePauseForFullScreen,
     SetVolume(u32),
     ChangeVolume(i32),
+    SetOutput(String),
     SetResumeAfter(u32),
     ToggleSameLoudness,
     ToggleCrossfade,
@@ -166,6 +167,17 @@ impl App {
             volume.push(check(&format!("{percent}%"), checked, Command::SetVolume(percent)));
         }
 
+        let automatic = config.output.is_empty();
+        let mut outputs = vec![check(t.automatic, automatic, Command::SetOutput(String::new()))];
+        for output in &self.snapshot.outputs {
+            let checked = output.id == config.output;
+            outputs.push(check(&output.name, checked, Command::SetOutput(output.id.clone())));
+        }
+        if !automatic && self.output().is_empty() {
+            outputs.push(Separator);
+            outputs.push(label(t.output_away));
+        }
+
         let mut folders = Vec::new();
         for folder in &config.folders {
             let name = folder.file_name().unwrap_or(folder.as_os_str()).to_string_lossy();
@@ -197,9 +209,8 @@ impl App {
         shortcuts.push(check(t.shortcuts_off, current.is_none(), Command::SetShortcuts("off")));
 
         let mut languages = Vec::new();
-        for (code, name) in [("auto", t.language_auto)]
-            .into_iter()
-            .chain(LANGUAGES.iter().map(|l| (l.code, l.name)))
+        for (code, name) in
+            [("auto", t.automatic)].into_iter().chain(LANGUAGES.iter().map(|l| (l.code, l.name)))
         {
             let checked = code == config.language;
             languages.push(check(name, checked, Command::SetLanguage(code.into())));
@@ -213,6 +224,7 @@ impl App {
             Separator,
             submenu(t.folders, folders),
             submenu(t.volume, volume),
+            submenu(t.output, outputs),
             check(t.same_loudness, config.same_loudness, Command::ToggleSameLoudness),
             check(t.crossfade, config.crossfade, Command::ToggleCrossfade),
             check(t.shuffle, config.shuffle, Command::ToggleShuffle),
@@ -261,6 +273,10 @@ impl App {
             Command::SetVolume(percent) => config.volume = percent,
             Command::ChangeVolume(step) => {
                 config.volume = config.volume.saturating_add_signed(step).clamp(10, 100)
+            }
+            Command::SetOutput(id) => {
+                config.output = id;
+                self.change_output();
             }
             Command::ToggleSameLoudness => {
                 config.same_loudness = !config.same_loudness;

@@ -26,6 +26,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 - **Funktioniert mit Apps, die Ton aufnehmen.** Replay-Rekorder und Equalizer geben den Ton des PCs wieder, sodass ähnliche Player ständig stoppen und starten. Anfin erkennt und ignoriert sie.
 - **Deine eigene Musik.** Füge beliebig viele Ordner hinzu, auch mit Unterordnern, und wechsle im Menü zwischen ihnen: MP3, M4A, AAC, FLAC, WAV und WMA. Die Zufallswiedergabe spielt jeden Titel einmal, bevor sich etwas wiederholt.
 - **Ausgeglichen und fließend.** Laute und leise Titel klingen etwa gleich laut, und jeder Titel beginnt sanft über dem Ende des vorigen.
+- **Wähle, wo sie spielt.** Folge der Audioausgabe von Windows oder wähle eine andere, etwa die Lautsprecher, während du Kopfhörer trägst. Wird sie getrennt, läuft die Musik über die Ausgabe von Windows, bis sie wieder da ist.
 - **Tastenkürzel.** Pausiere mit Ctrl+Alt+F9, überspringe einen Titel mit Ctrl+Alt+F10 und verringere oder erhöhe die Lautstärke mit Ctrl+Alt+F11 und Ctrl+Alt+F12. Andere Tasten kannst du im Menü auswählen.
 - **Sparsam.** Ein kleines Programm ohne Installation und ohne weitere Software. In der Pause ruht es.
 - **8 Sprachen.** Englisch, Deutsch, Spanisch, Französisch, Portugiesisch, Chinesisch, Japanisch und Koreanisch. Anfin folgt der Sprache von Windows oder deiner Auswahl.
@@ -44,6 +45,7 @@ Für 64-Bit-Windows, getestet unter Windows 10. Das Programm ist nicht signiert,
 | --- | --- |
 | Ordner | Dein Musikordner |
 | Lautstärke | 50 % |
+| Audioausgabe | Wie Windows |
 | Gleiche Lautstärke für alle Titel | Ein |
 | Sanfter Übergang zwischen Titeln | Ein |
 | Zufallswiedergabe | Ein |
@@ -61,11 +63,11 @@ Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit 
 
 | Zustand | CPU (ein Kern) | CPU (ganzer PC) | Privater Speicher | Arbeitssatz |
 | --- | ---: | ---: | ---: | ---: |
-| Wiedergabe | 1,44% | 0,36% | 8,9 MB | 24,2 MB |
-| Leerlauf: eine andere App spielt | 0,34% | 0,08% | 5,1 MB | 21,6 MB |
-| Leerlauf: von dir pausiert | 0,22% | 0,06% | 5,1 MB | 21,6 MB |
+| Wiedergabe | 1,52% | 0,38% | 8,3 MB | 22,8 MB |
+| Leerlauf: eine andere App spielt | 0,30% | 0,08% | 4,8 MB | 20,4 MB |
+| Leerlauf: von dir pausiert | 0,24% | 0,06% | 4,7 MB | 20,3 MB |
 
-Version 1.2.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
+Version 1.5.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

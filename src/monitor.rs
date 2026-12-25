@@ -4,16 +4,17 @@
 use std::collections::HashMap;
 use std::path::Path;
 use std::time::{Duration, Instant};
+use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Foundation::{CloseHandle, RECT, S_OK};
 use windows::Win32::Graphics::Gdi::{
     GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
 };
 use windows::Win32::Media::Audio::Endpoints::IAudioMeterInformation;
 use windows::Win32::Media::Audio::*;
-use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree};
+use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree, STGM_READ};
 use windows::Win32::System::Threading::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{Interface, PWSTR, Result};
+use windows::core::{HSTRING, Interface, PWSTR, Result};
 
 // Finding devices and sessions costs far more than reading levels, so it is done less often.
 const FIND_DEVICES_EVERY: Duration = Duration::from_secs(3);
@@ -25,7 +26,14 @@ pub struct Snapshot {
     pub own_peak: f32,
     pub microphone_users: Vec<String>,
     pub full_screen_app: Option<String>,
+    pub outputs: Vec<Output>,
     pub default_output: String,
+}
+
+#[derive(Clone)]
+pub struct Output {
+    pub id: String,
+    pub name: String,
 }
 
 pub struct AppLevel {
@@ -35,8 +43,9 @@ pub struct AppLevel {
 
 pub struct Monitor {
     devices: IMMDeviceEnumerator,
-    outputs: Vec<IAudioSessionManager2>,
-    inputs: Vec<IAudioSessionManager2>,
+    output_sessions: Vec<IAudioSessionManager2>,
+    input_sessions: Vec<IAudioSessionManager2>,
+    outputs: Vec<Output>,
     default_output: String,
     devices_found_at: Option<Instant>,
 
@@ -51,8 +60,9 @@ impl Monitor {
     pub fn new() -> Result<Self> {
         Ok(Monitor {
             devices: unsafe { CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)? },
+            output_sessions: Vec::new(),
+            input_sessions: Vec::new(),
             outputs: Vec::new(),
-            inputs: Vec::new(),
             default_output: String::new(),
             devices_found_at: None,
             meters: Vec::new(),
@@ -76,12 +86,13 @@ impl Monitor {
         let mut snapshot = Snapshot {
             microphone_users: self.microphone_users.clone(),
             full_screen_app: full_screen_app(),
+            outputs: self.outputs.clone(),
             default_output: self.default_output.clone(),
             ..Default::default()
         };
         for (pid, meter) in &self.meters {
             let Ok(peak) = (unsafe { meter.GetPeakValue() }) else {
-                self.sessions_found_at = None;
+                self.devices_found_at = None; // its device may be gone
                 continue;
             };
             if *pid == std::process::id() {
@@ -96,18 +107,35 @@ impl Monitor {
     fn find_devices(&mut self) -> Result<()> {
         unsafe {
             if let Ok(device) = self.devices.GetDefaultAudioEndpoint(eRender, eMultimedia) {
-                let id = device.GetId()?;
-                self.default_output = id.to_string().unwrap_or_default();
-                CoTaskMemFree(Some(id.0 as *const _));
+                self.default_output = device_id(&device)?;
             }
-            for (kind, found) in [(eRender, &mut self.outputs), (eCapture, &mut self.inputs)] {
-                let list = self.devices.EnumAudioEndpoints(kind, DEVICE_STATE_ACTIVE)?;
-                *found = (0..list.GetCount()?)
-                    .filter_map(|i| list.Item(i).ok()?.Activate(CLSCTX_ALL, None).ok())
-                    .collect();
+            let known = std::mem::take(&mut self.outputs);
+            self.output_sessions.clear();
+            for device in self.active_devices(eRender)? {
+                self.output_sessions.extend(device.Activate(CLSCTX_ALL, None));
+                let id = device_id(&device)?;
+                let name = match known.iter().find(|output| output.id == id) {
+                    Some(output) => output.name.clone(),
+                    None => device
+                        .OpenPropertyStore(STGM_READ)
+                        .and_then(|store| store.GetValue(&PKEY_Device_FriendlyName))
+                        .map_or_else(|_| id.clone(), |name| name.to_string()),
+                };
+                self.outputs.push(Output { id, name });
+            }
+            self.input_sessions.clear();
+            for device in self.active_devices(eCapture)? {
+                self.input_sessions.extend(device.Activate(CLSCTX_ALL, None));
             }
         }
         Ok(())
+    }
+
+    fn active_devices(&self, kind: EDataFlow) -> Result<Vec<IMMDevice>> {
+        unsafe {
+            let list = self.devices.EnumAudioEndpoints(kind, DEVICE_STATE_ACTIVE)?;
+            Ok((0..list.GetCount()?).filter_map(|i| list.Item(i).ok()).collect())
+        }
     }
 
     fn find_sessions(&mut self) {
@@ -116,7 +144,9 @@ impl Monitor {
         self.microphone_users.clear();
 
         // A device can vanish at any time; the others still count.
-        for (pid, session) in self.outputs.iter().flat_map(|o| sessions(o).unwrap_or_default()) {
+        for (pid, session) in
+            self.output_sessions.iter().flat_map(|o| sessions(o).unwrap_or_default())
+        {
             if let Ok(meter) = session.cast() {
                 self.meters.push((pid, meter));
                 self.names.entry(pid).or_insert_with(|| {
@@ -124,7 +154,9 @@ impl Monitor {
                 });
             }
         }
-        for (pid, session) in self.inputs.iter().flat_map(|i| sessions(i).unwrap_or_default()) {
+        for (pid, session) in
+            self.input_sessions.iter().flat_map(|i| sessions(i).unwrap_or_default())
+        {
             if unsafe { session.GetState() } == Ok(AudioSessionStateActive) {
                 let name = self.names.entry(pid).or_insert_with(|| {
                     known_names.get(&pid).cloned().unwrap_or_else(|| process_name(pid))
@@ -134,6 +166,24 @@ impl Monitor {
                 }
             }
         }
+    }
+}
+
+fn device_id(device: &IMMDevice) -> Result<String> {
+    unsafe {
+        let id = device.GetId()?;
+        let text = id.to_string().unwrap_or_default();
+        CoTaskMemFree(Some(id.0 as *const _));
+        Ok(text)
+    }
+}
+
+pub fn is_connected(output: &str) -> bool {
+    unsafe {
+        CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
+            .and_then(|devices: IMMDeviceEnumerator| devices.GetDevice(&HSTRING::from(output)))
+            .and_then(|device| device.GetState())
+            == Ok(DEVICE_STATE_ACTIVE)
     }
 }
 

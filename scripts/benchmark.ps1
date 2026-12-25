@@ -42,7 +42,7 @@ $tone.Write([Text.Encoding]::ASCII.GetBytes('data')); $tone.Write([int]($count *
 foreach ($i in 0..($count - 1)) { $tone.Write([int16](130 * [Math]::Sin(2 * [Math]::PI * 40 * $i / $rate))) }
 $tone.Close()
 
-Set-Content "$work\bench.ini" "folder=$Music`nvolume=20`nshuffle=1`nresume_after_seconds=1`nignored_apps=AutumnDeck;FxSound;HasteClip;obs64"
+Set-Content "$work\bench.ini" "folder=$Music`nvolume=20`nshuffle=1`nresume_after_seconds=1`npause_for_microphone=0`npause_for_full_screen=0`nignored_apps=AutumnDeck;FxSound;HasteClip;obs64"
 
 function Measure-State([string]$State) {
     $before = [Native]::Cycles($app.Handle); $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -62,6 +62,7 @@ $app = $other = $null
 try {
     $app = Start-Process $Exe -ArgumentList '--config', "`"$work\bench.ini`"", '--log' -PassThru
     Start-Sleep 6
+    if (-not (Select-String 'playing from' "$work\bench.log")) { throw 'Anfin is not playing. Is another app making sound?' }
     $rows = @(Measure-State 'Playing')
 
     $other = Start-Process powershell.exe -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-Command',

@@ -150,17 +150,32 @@ impl App {
         }
 
         let old = std::mem::replace(&mut self.snapshot, snapshot);
-        let output_changed =
-            !old.default_output.is_empty() && old.default_output != self.snapshot.default_output;
-        if output_changed && self.player.is_open() {
-            self.log("default output changed");
+        let default_changed = self.player.output.is_empty()
+            && !old.default_output.is_empty()
+            && old.default_output != self.snapshot.default_output;
+        if default_changed || self.player.output != self.output() {
+            self.change_output();
+        }
+        self.refresh();
+    }
+
+    /// The chosen output, or empty for the one of Windows, also while the chosen one is away.
+    fn output(&self) -> &str {
+        let chosen = &self.config.output;
+        if self.snapshot.outputs.iter().any(|output| output.id == *chosen) { chosen } else { "" }
+    }
+
+    /// Goes on with the song in the current output.
+    fn change_output(&mut self) {
+        self.player.output = self.output().into();
+        self.log(&format!("output: {}", self.player.output));
+        if self.player.is_open() {
             self.player.put_away();
             self.end_crossfade();
             if self.running {
                 self.start();
             }
         }
-        self.refresh();
     }
 
     fn on_player_event(&mut self, event: Event) {
@@ -170,6 +185,13 @@ impl App {
                 self.log(&format!("playing from {:.1} s", self.player.position()));
             }
             Event::Ended => self.next_song(),
+            Event::Failed
+                if !self.player.output.is_empty()
+                    && !monitor::is_connected(&self.player.output) =>
+            {
+                self.snapshot.outputs.retain(|output| output.id != self.player.output);
+                self.change_output();
+            }
             Event::Failed => {
                 self.failures += 1;
                 self.next_song();

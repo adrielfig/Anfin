@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+
+- **Audio output:** choose where the music plays. By default it follows Windows, as before. If the chosen output is disconnected, the music goes to the output of Windows until it comes back.
+
 ## 1.4.1
 
 - The settings stay beside the program also when it is opened through a link, as winget does.

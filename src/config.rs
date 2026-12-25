@@ -8,6 +8,8 @@ pub struct Config {
     pub folder: PathBuf,
     pub folders: Vec<PathBuf>,
     pub volume: u32,
+    /// The id of an audio output, or empty to follow Windows.
+    pub output: String,
     pub same_loudness: bool,
     pub crossfade: bool,
     pub shuffle: bool,
@@ -40,6 +42,7 @@ impl Default for Config {
             folder: home.join("Music"),
             folders: vec![home.join("Music")],
             volume: 50,
+            output: String::new(),
             same_loudness: true,
             crossfade: true,
             shuffle: true,
@@ -78,6 +81,7 @@ impl Config {
                     c.folders = folders.map(PathBuf::from).collect();
                 }
                 "volume" => c.volume = value.parse().unwrap_or(c.volume).min(100),
+                "output" => c.output = value.into(),
                 "same_loudness" => c.same_loudness = value != "0",
                 "crossfade" => c.crossfade = value != "0",
                 "shuffle" => c.shuffle = value != "0",
@@ -114,6 +118,7 @@ impl Config {
             format!("folder={}", self.folder.display()),
             format!("folders={}", folders.join("|")),
             format!("volume={}", self.volume),
+            format!("output={}", self.output),
             format!("same_loudness={}", self.same_loudness as u8),
             format!("crossfade={}", self.crossfade as u8),
             format!("shuffle={}", self.shuffle as u8),
@@ -188,6 +193,7 @@ mod tests {
             folder: r"C:\Músicas\Calm = good".into(),
             folders: vec![r"D:\a;b".into(), r"C:\Músicas\Calm = good".into()],
             volume: 35,
+            output: "{0.0.0.00000000}.{ab-12}".into(),
             same_loudness: false,
             crossfade: false,
             shuffle: false,

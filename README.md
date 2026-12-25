@@ -26,6 +26,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 - **Works with apps that capture audio.** Replay recorders and equalizers repeat the sound of the PC, which makes similar players stop and start over and over. Anfin recognizes them and ignores them.
 - **Your own music.** Add as many folders as you like, subfolders included, and switch between them in the menu: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
 - **Even and smooth.** Loud and quiet songs play at about the same loudness, and each song begins softly over the end of the last one.
+- **Choose where it plays.** Follow the audio output of Windows or pick another one, such as the speakers while you wear headphones. If it is disconnected, the music goes to the output of Windows until it comes back.
 - **Keyboard shortcuts.** Pause with Ctrl+Alt+F9, skip a song with Ctrl+Alt+F10, and lower or raise the volume with Ctrl+Alt+F11 and Ctrl+Alt+F12. You can pick other keys in the menu.
 - **Light.** One small program, with no installer and no other software needed. It rests while paused.
 - **8 languages.** English, German, Spanish, French, Portuguese, Chinese, Japanese and Korean. It follows the language of Windows, or the one you choose.
@@ -44,6 +45,7 @@ Made for 64-bit Windows and tested on Windows 10. The program is not signed, so 
 | --- | --- |
 | Folder | Your Music folder |
 | Volume | 50% |
+| Audio output | Same as Windows |
 | Same loudness for every song | On |
 | Smooth transition between songs | On |
 | Shuffle | On |
@@ -61,11 +63,11 @@ Settings are kept in `anfin.ini`, beside the program. To remove Anfin, turn off 
 
 | State | CPU (one core) | CPU (whole PC) | Private memory | Working set |
 | --- | ---: | ---: | ---: | ---: |
-| Playing | 1.44% | 0.36% | 8.9 MB | 24.2 MB |
-| Idle: another app is playing | 0.34% | 0.08% | 5.1 MB | 21.6 MB |
-| Idle: paused by you | 0.22% | 0.06% | 5.1 MB | 21.6 MB |
+| Playing | 1.52% | 0.38% | 8.3 MB | 22.8 MB |
+| Idle: another app is playing | 0.30% | 0.08% | 4.8 MB | 20.4 MB |
+| Idle: paused by you | 0.24% | 0.06% | 4.7 MB | 20.3 MB |
 
-Version 1.2.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
+Version 1.5.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

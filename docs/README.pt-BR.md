@@ -26,6 +26,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 - **Funciona com aplicativos que captam áudio.** Gravadores de replay e equalizadores repetem o som do PC, e isso faz players parecidos pararem e voltarem sem fim. O Anfin os reconhece e ignora.
 - **Sua própria música.** Adicione quantas pastas quiser, com as subpastas, e troque entre elas no menu: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
 - **Volume equilibrado e transição suave.** Músicas altas e baixas tocam com um volume parecido, e cada uma começa suavemente sobre o fim da anterior.
+- **Escolha onde ela toca.** Siga a saída de áudio do Windows ou escolha outra, como as caixas de som enquanto você usa fones. Se ela for desconectada, a música vai para a saída do Windows até ela voltar.
 - **Atalhos de teclado.** Pause com Ctrl+Alt+F9, pule a música com Ctrl+Alt+F10 e diminua ou aumente o volume com Ctrl+Alt+F11 e Ctrl+Alt+F12. Dá para escolher outras teclas no menu.
 - **Leve.** Um único programa pequeno, sem instalador e sem precisar de outros softwares. Ele descansa enquanto está pausado.
 - **8 idiomas.** Inglês, alemão, espanhol, francês, português, chinês, japonês e coreano. Segue o idioma do Windows ou o que você escolher.
@@ -44,6 +45,7 @@ Feito para Windows de 64 bits e testado no Windows 10. O programa não é assina
 | --- | --- |
 | Pasta | Sua pasta Músicas |
 | Volume | 50% |
+| Saída de áudio | Igual ao Windows |
 | Igualar o volume das músicas | Ligado |
 | Transição suave entre músicas | Ligado |
 | Ordem aleatória | Ligada |
@@ -61,11 +63,11 @@ As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anf
 
 | Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
 | --- | ---: | ---: | ---: | ---: |
-| Tocando | 1,44% | 0,36% | 8,9 MB | 24,2 MB |
-| Ocioso: outro aplicativo tocando | 0,34% | 0,08% | 5,1 MB | 21,6 MB |
-| Ocioso: pausado por você | 0,22% | 0,06% | 5,1 MB | 21,6 MB |
+| Tocando | 1,52% | 0,38% | 8,3 MB | 22,8 MB |
+| Ocioso: outro aplicativo tocando | 0,30% | 0,08% | 4,8 MB | 20,4 MB |
+| Ocioso: pausado por você | 0,24% | 0,06% | 4,7 MB | 20,3 MB |
 
-Versão 1.2.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
+Versão 1.5.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

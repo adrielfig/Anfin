@@ -26,6 +26,7 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 - **Funciona con aplicaciones que capturan audio.** Los grabadores de repeticiones y los ecualizadores repiten el sonido del PC, y eso hace que reproductores parecidos paren y vuelvan una y otra vez. Anfin los reconoce y los ignora.
 - **Tu propia música.** Añade todas las carpetas que quieras, con sus subcarpetas, y cambia entre ellas en el menú: MP3, M4A, AAC, FLAC, WAV y WMA. El orden aleatorio reproduce todas las canciones una vez antes de repetir.
 - **Volumen parejo y transiciones suaves.** Las canciones fuertes y las bajas suenan a un volumen parecido, y cada una empieza suavemente sobre el final de la anterior.
+- **Elige dónde suena.** Sigue la salida de audio de Windows o elige otra, como los altavoces mientras usas auriculares. Si se desconecta, la música pasa a la salida de Windows hasta que vuelva.
 - **Atajos de teclado.** Pausa con Ctrl+Alt+F9, salta de canción con Ctrl+Alt+F10 y baja o sube el volumen con Ctrl+Alt+F11 y Ctrl+Alt+F12. Puedes elegir otras teclas en el menú.
 - **Ligero.** Un programa pequeño, sin instalador y sin necesidad de otro software. Descansa mientras está en pausa.
 - **8 idiomas.** Inglés, alemán, español, francés, portugués, chino, japonés y coreano. Sigue el idioma de Windows o el que elijas.
@@ -44,6 +45,7 @@ Hecho para Windows de 64 bits y probado en Windows 10. El programa no está firm
 | --- | --- |
 | Carpeta | Tu carpeta Música |
 | Volumen | 50 % |
+| Salida de audio | Igual que Windows |
 | Igualar el volumen de las canciones | Activado |
 | Transición suave entre canciones | Activado |
 | Orden aleatorio | Activado |
@@ -61,11 +63,11 @@ La configuración se guarda en `anfin.ini`, junto al programa. Para quitar Anfin
 
 | Estado | CPU (un núcleo) | CPU (todo el PC) | Memoria privada | Espacio de trabajo |
 | --- | ---: | ---: | ---: | ---: |
-| Reproduciendo | 1,44% | 0,36% | 8,9 MB | 24,2 MB |
-| En reposo: suena otra aplicación | 0,34% | 0,08% | 5,1 MB | 21,6 MB |
-| En reposo: en pausa por ti | 0,22% | 0,06% | 5,1 MB | 21,6 MB |
+| Reproduciendo | 1,52% | 0,38% | 8,3 MB | 22,8 MB |
+| En reposo: suena otra aplicación | 0,30% | 0,08% | 4,8 MB | 20,4 MB |
+| En reposo: en pausa por ti | 0,24% | 0,06% | 4,7 MB | 20,3 MB |
 
-Versión 1.2.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Para medir el tuyo, usa PowerShell 7:
+Versión 1.5.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Para medir el tuyo, usa PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

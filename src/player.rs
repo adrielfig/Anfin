@@ -42,6 +42,8 @@ pub struct Player {
     song: Option<PathBuf>,
     start_at: Option<f64>,
     volume: f64,
+    /// The id of the audio output for the next `play`, or empty to use the one of Windows.
+    pub output: String,
 }
 
 impl Player {
@@ -63,6 +65,7 @@ impl Player {
                 song: None,
                 start_at: None,
                 volume: 0.0,
+                output: String::new(),
             })
         }
     }
@@ -130,6 +133,11 @@ impl Player {
             let engine =
                 self.factory.CreateInstance(MF_MEDIA_ENGINE_AUDIOONLY.0 as u32, &attributes)?;
             engine.SetVolume(self.volume)?;
+            if !self.output.is_empty() {
+                engine
+                    .cast::<IMFMediaEngineAudioEndpointId>()?
+                    .SetAudioEndpointId(&HSTRING::from(&self.output))?;
+            }
             // The engine learns the format from the extension of this name.
             let extension = song.extension().unwrap_or_default().to_string_lossy();
             engine.cast::<IMFMediaEngineEx>()?.SetSourceFromByteStream(
