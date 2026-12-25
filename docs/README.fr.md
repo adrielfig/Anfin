@@ -12,7 +12,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 
-<img src="../assets/preview/fr.png" width="820" alt="Le menu d'Anfin dans la zone de notification">
+<img src="../assets/preview/fr.png" width="720" alt="La fenêtre d'Anfin : le morceau en cours et les paramètres">
 
 **[Télécharger](https://github.com/adrielfig/Anfin/releases/latest)**
 
@@ -21,21 +21,23 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 ## Fonctionnalités
 
 - **Ne joue que dans le silence.** Lancez une vidéo, un jeu ou un appel et la musique s'estompe. Après quelques secondes de silence, elle revient en douceur, au même endroit, même après un redémarrage.
+- **Une petite fenêtre à lui.** Cliquez sur la lune pour voir la pochette, le titre, l'artiste et l'album, revenir en arrière, passer au suivant, mélanger, répéter un morceau, aller à n'importe quel moment et modifier tous les réglages. Une fois fermée, la musique continue.
 - **Des règles pour chaque application.** Laissez une application mettre la musique en pause, ignorez seulement ses notifications ou ignorez-la complètement. Si vous ignorez les notifications de Discord, une alerte n'arrête pas la musique, mais un appel si.
 - **Respecte les appels et le plein écran.** La musique reste en pause tant qu'une application utilise le micro, pour ne pas revenir pendant un silence dans un appel, et tant qu'un jeu ou un film occupe l'écran. Les deux options se désactivent, et le micro de chaque application peut être ignoré.
 - **Compatible avec les applications qui capturent le son.** Les enregistreurs de séquences et les égaliseurs répètent le son du PC, ce qui fait sans cesse s'arrêter et repartir les lecteurs de ce genre. Anfin les reconnaît et les ignore.
-- **Votre propre musique.** Ajoutez autant de dossiers que vous voulez, sous-dossiers compris, et passez de l'un à l'autre dans le menu : MP3, M4A, AAC, FLAC, WAV et WMA. La lecture aléatoire joue chaque morceau une fois avant de recommencer.
+- **Votre propre musique.** Ajoutez autant de dossiers que vous voulez, sous-dossiers compris, et passez de l'un à l'autre dans les paramètres : MP3, M4A, AAC, FLAC, WAV et WMA. La lecture aléatoire joue chaque morceau une fois avant de recommencer.
 - **Volume égal et transitions douces.** Les morceaux forts et faibles sont joués à peu près au même volume, et chacun commence doucement sur la fin du précédent.
 - **Choisissez où elle joue.** Suivez la sortie audio de Windows ou choisissez-en une autre, comme les enceintes pendant que vous portez un casque. Si elle est déconnectée, la musique passe par la sortie de Windows jusqu’à son retour.
-- **Raccourcis clavier.** Mettez en pause avec Ctrl+Alt+F9, passez au morceau suivant avec Ctrl+Alt+F10, et baissez ou augmentez le volume avec Ctrl+Alt+F11 et Ctrl+Alt+F12. Vous pouvez choisir d'autres touches dans le menu.
+- **Raccourcis clavier.** Mettez en pause avec Ctrl+Alt+F9, passez au morceau suivant avec Ctrl+Alt+F10, et baissez ou augmentez le volume avec Ctrl+Alt+F11 et Ctrl+Alt+F12. Vous pouvez choisir d'autres touches dans les paramètres.
 - **Léger.** Un seul petit programme, sans installation ni autre logiciel. Il se repose pendant les pauses.
+- **Mises à jour à la demande.** Les paramètres affichent votre version. Un clic permet d'en chercher une plus récente sur GitHub. Anfin ne se connecte jamais à internet de lui-même.
 - **8 langues.** Anglais, allemand, espagnol, français, portugais, chinois, japonais et coréen. Anfin suit la langue de Windows ou celle de votre choix.
 
 ## Pour commencer
 
 1. Téléchargez `Anfin.exe` depuis la [dernière version](https://github.com/adrielfig/Anfin/releases/latest) et placez-le dans son propre dossier.
 2. Ouvrez-le. Une lune apparaît dans la zone de notification, près de l'horloge : dorée pendant la lecture, grise au repos.
-3. Faites un clic droit sur la lune et choisissez **Dossiers → Ajouter un dossier…**. Un double-clic met en pause ou reprend.
+3. Cliquez sur la lune pour ouvrir la fenêtre, puis sur l'engrenage, et choisissez votre dossier dans **Musique → Dossier → Ajouter un dossier…**. Un clic droit sur la lune permet de mettre en pause, de passer au suivant ou de quitter.
 
 `Anfin.exe` convient à la plupart des PC, avec Windows 64 bits. Pour Windows 32 bits, prenez `Anfin-x86.exe` et pour Windows sur ARM, `Anfin-arm64.exe`. Testé sous Windows 10. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
 
@@ -49,10 +51,11 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 | Même volume pour tous les morceaux | Activé |
 | Transition douce entre les morceaux | Activé |
 | Lecture aléatoire | Activée |
+| Répéter le morceau | Désactivé |
 | Applications ignorées | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Mettre en pause quand une application utilise le micro | Activé, sauf HasteClip et OBS Studio |
 | Mettre en pause en plein écran | Activé |
-| Reprendre après un silence de | 8 secondes |
+| Reprendre après le silence | Activé, après 8 secondes |
 | Raccourcis clavier | Ctrl+Alt + F9, F10, F11, F12 |
 | Démarrer avec Windows | Désactivé |
 | Langue | Comme Windows |
@@ -63,11 +66,12 @@ Les réglages sont conservés dans `anfin.ini`, à côté du programme. Pour ret
 
 | État | CPU (un cœur) | CPU (tout le PC) | Mémoire privée | Plage de travail |
 | --- | ---: | ---: | ---: | ---: |
-| Lecture | 1,44% | 0,36% | 9,0 MB | 23,2 MB |
-| Au repos : une autre application joue | 0,36% | 0,09% | 5,1 MB | 20,4 MB |
-| Au repos : en pause par vous | 0,23% | 0,06% | 5,1 MB | 20,4 MB |
+| Lecture | 1,46% | 0,36% | 8,3 MB | 22,8 MB |
+| Au repos : une autre application joue | 0,29% | 0,07% | 5,8 MB | 21,0 MB |
+| Au repos : en pause par vous | 0,21% | 0,05% | 5,8 MB | 21,0 MB |
+| Lecture, avec la fenêtre ouverte | 2,19% | 0,55% | 14,2 MB | 45,5 MB |
 
-Version 1.6.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Pour mesurer chez vous, utilisez PowerShell 7 :
+Version 1.7.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Une fois la fenêtre ouverte, environ 6 Mo restent utilisés jusqu'au redémarrage d'Anfin. Pour mesurer chez vous, utilisez PowerShell 7 :
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

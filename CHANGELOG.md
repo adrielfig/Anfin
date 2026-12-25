@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+
+- **A window:** click the moon, or open Anfin again, to see the cover, title, artist and album of the song, jump to any point and change every setting. The menu of the moon is now short, and a double-click no longer pauses.
+- **Previous song and repeat:** go back to the songs that played before, or keep playing the same one.
+- **Version and updates:** the settings show the version, and one click looks for a newer one on GitHub. Anfin never goes online by itself.
+- **Resume after silence:** can now be turned off, so that the music only comes back when you press play.
+- Started with Windows, Anfin stays in the tray, without the window.
+
 ## 1.6.0
 
 - **32-bit Windows and Windows on ARM:** each now has a program of its own, `Anfin-x86.exe` and `Anfin-arm64.exe`. `Anfin.exe` is still the one for most PCs.

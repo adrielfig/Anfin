@@ -1,8 +1,9 @@
 //! Anfin plays songs from a folder while nothing else on the PC is making sound.
 //!
-//! `--config <file>` uses another settings file. `--log` writes what happens beside the settings.
+//! `--background` starts it without the window. `--config <file>` uses another settings file. `--log` writes what happens beside the settings.
 #![windows_subsystem = "windows"]
 
+mod canvas;
 mod config;
 mod gate;
 mod i18n;
@@ -12,6 +13,8 @@ mod monitor;
 mod player;
 mod playlist;
 mod shell;
+mod song;
+mod window;
 
 use config::{Config, Rule};
 use gate::{Gate, Reason};
@@ -39,6 +42,9 @@ const WM_TRAY: u32 = WM_APP;
 const WM_SNAPSHOT: u32 = WM_APP + 1;
 const WM_PLAYER: u32 = WM_APP + 2;
 const WM_ALREADY_OPEN: u32 = WM_APP + 3;
+const WM_LATEST_VERSION: u32 = WM_APP + 4;
+
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const FADE_TIMER: usize = 1;
 const FADE_STEP_MS: u32 = 30;
@@ -56,6 +62,7 @@ const RETRY_AFTER_MS: u64 = 30_000;
 const WINDOW_CLASS: PCWSTR = w!("AnfinWindow");
 
 static LATEST_SNAPSHOT: Mutex<Option<Snapshot>> = Mutex::new(None);
+static LATEST_VERSION: Mutex<Option<String>> = Mutex::new(None);
 static MONITOR_EVERY_MS: AtomicU32 = AtomicU32::new(500);
 static TASKBAR_CREATED: OnceLock<u32> = OnceLock::new();
 
@@ -73,7 +80,9 @@ struct App {
     playlist: Playlist,
     player: Player,
     tray: shell::Tray,
-    /// False while paused by the user.
+    /// None while the window is closed.
+    view: Option<window::View>,
+    /// False while only the user can bring the music back.
     enabled: bool,
     running: bool,
     /// From 0, silent, to 1, full volume.
@@ -141,6 +150,9 @@ impl App {
                 Some(reason) => format!("pause: {reason:?}"),
                 None => "nothing in the way: may play".into(),
             });
+            if !self.gate.playing && !self.config.resume {
+                self.enabled = false;
+            }
         }
         if let Some(app) = echo {
             self.log(&format!("echo: {app}"));
@@ -184,7 +196,7 @@ impl App {
                 self.failures = 0;
                 self.log(&format!("playing from {:.1} s", self.player.position()));
             }
-            Event::Ended => self.next_song(),
+            Event::Ended => self.song_ended(),
             Event::Failed
                 if !self.player.output.is_empty()
                     && !monitor::is_connected(&self.player.output) =>
@@ -200,8 +212,27 @@ impl App {
         self.refresh();
     }
 
+    fn song_ended(&mut self) {
+        if self.config.repeat {
+            self.change_song(self.player.song().cloned());
+        } else {
+            self.next_song();
+        }
+    }
+
     fn next_song(&mut self) {
-        self.player.set_song(None, 0.0);
+        self.change_song(None);
+    }
+
+    /// Goes back to the song before, or to the beginning of the first one.
+    fn previous_song(&mut self) {
+        let song = self.playlist.previous().or_else(|| self.player.song().cloned());
+        self.change_song(song);
+    }
+
+    /// Without a song, the next one plays.
+    fn change_song(&mut self, song: Option<PathBuf>) {
+        self.player.set_song(song, 0.0);
         self.retry_at = 0;
         if self.running {
             self.start();
@@ -248,7 +279,7 @@ impl App {
         self.outgoing_loudness = self.loudness;
         self.crossfade = 0.0;
         self.log("crossfade");
-        self.next_song();
+        self.song_ended();
     }
 
     fn end_crossfade(&mut self) {
@@ -286,7 +317,7 @@ impl App {
         let monitor_every = match (self.enabled, self.gate.playing) {
             (true, true) => 200, // to pause without delay
             (true, false) => 500,
-            (false, _) => 3000, // only for the list of apps in the menu
+            (false, _) => 3000, // only for the list of apps in the settings
         };
         if MONITOR_EVERY_MS.swap(monitor_every, Ordering::Relaxed) > monitor_every {
             self.monitor_thread.unpark();
@@ -330,10 +361,34 @@ impl App {
         }
     }
 
+    /// Asks on a thread of its own, because the answer can take a while.
+    fn check_for_updates(&self) {
+        let window = self.window.0 as isize;
+        std::thread::spawn(move || unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            *LATEST_VERSION.lock().unwrap() = shell::latest_version().ok();
+            let window = HWND(window as *mut _);
+            let _ = PostMessageW(Some(window), WM_LATEST_VERSION, WPARAM(0), LPARAM(0));
+        });
+    }
+
+    fn on_latest_version(&mut self, latest: Option<String>) {
+        self.log(&format!("latest version: {latest:?}"));
+        let t = self.texts();
+        match latest {
+            None => self.tray.balloon(t.update_failed),
+            Some(latest) if shell::is_newer(&latest, VERSION) => {
+                self.tray.balloon(&with(t.update_found, latest));
+                shell::open("https://github.com/adrielfig/Anfin/releases/latest");
+            }
+            Some(_) => self.tray.balloon(t.up_to_date),
+        }
+    }
+
     fn status(&self) -> String {
         let t = self.texts();
         if !self.enabled {
-            return t.paused_by_user.into();
+            return t.paused.into();
         }
         if self.now() < self.retry_at {
             return t.no_songs.into();
@@ -375,12 +430,14 @@ unsafe extern "system" fn window_proc(window: HWND, msg: u32, wp: WPARAM, lp: LP
         }
         WM_TRAY => match lp.0 as u32 {
             WM_RBUTTONUP | WM_CONTEXTMENU => menu::open(window),
-            WM_LBUTTONDBLCLK => menu::pause_or_resume(),
+            WM_LBUTTONUP => window::open(),
             _ => {}
         },
         WM_HOTKEY => menu::run_shortcut(wp.0),
-        WM_ALREADY_OPEN => {
-            with_app(|app| app.tray.balloon(app.texts().already_open));
+        WM_ALREADY_OPEN => window::open(),
+        WM_LATEST_VERSION => {
+            let latest = LATEST_VERSION.lock().unwrap().take();
+            with_app(|app| app.on_latest_version(latest));
         }
         // Windows is shutting down.
         WM_ENDSESSION => {
@@ -430,10 +487,13 @@ fn run() -> Result<()> {
     let mut config_path = exe.with_file_name("anfin.ini");
     let mut uses_own_config = true;
     let mut logging = false;
+    let mut in_background = false;
     let mut args = std::env::args_os().skip(1);
     while let Some(arg) = args.next() {
         if arg == "--log" {
             logging = true;
+        } else if arg == "--background" {
+            in_background = true;
         } else if arg == "--config"
             && let Some(path) = args.next()
         {
@@ -446,6 +506,7 @@ fn run() -> Result<()> {
         let _single_instance = CreateMutexW(None, false, w!("Anfin.SingleInstance"))?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
             if let Ok(other) = FindWindowW(WINDOW_CLASS, None) {
+                let _ = AllowSetForegroundWindow(ASFW_ANY);
                 let _ = PostMessageW(Some(other), WM_ALREADY_OPEN, WPARAM(0), LPARAM(0));
             }
             return Ok(());
@@ -501,6 +562,7 @@ fn run() -> Result<()> {
             playlist,
             player,
             tray: shell::Tray::new(window, WM_TRAY)?,
+            view: None,
             enabled: true,
             running: false,
             fade: 0.0,
@@ -521,6 +583,10 @@ fn run() -> Result<()> {
         // If the program was moved, this corrects its place in the startup list.
         if uses_own_config && shell::starts_with_windows() {
             shell::set_start_with_windows(true);
+        }
+
+        if !in_background {
+            window::open();
         }
 
         let mut msg = MSG::default();

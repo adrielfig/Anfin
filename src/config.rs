@@ -13,6 +13,10 @@ pub struct Config {
     pub same_loudness: bool,
     pub crossfade: bool,
     pub shuffle: bool,
+    /// Plays the same song again and again.
+    pub repeat: bool,
+    /// Without this, only the user brings the music back after a pause.
+    pub resume: bool,
     pub resume_after_seconds: u32,
     pub pause_for_microphone: bool,
     pub pause_for_full_screen: bool,
@@ -46,6 +50,8 @@ impl Default for Config {
             same_loudness: true,
             crossfade: true,
             shuffle: true,
+            repeat: false,
+            resume: true,
             resume_after_seconds: 8,
             pause_for_microphone: true,
             pause_for_full_screen: true,
@@ -85,6 +91,8 @@ impl Config {
                 "same_loudness" => c.same_loudness = value != "0",
                 "crossfade" => c.crossfade = value != "0",
                 "shuffle" => c.shuffle = value != "0",
+                "repeat" => c.repeat = value == "1",
+                "resume" => c.resume = value != "0",
                 "resume_after_seconds" => {
                     let seconds = value.parse().unwrap_or(c.resume_after_seconds);
                     c.resume_after_seconds = seconds.clamp(1, 3600);
@@ -122,6 +130,8 @@ impl Config {
             format!("same_loudness={}", self.same_loudness as u8),
             format!("crossfade={}", self.crossfade as u8),
             format!("shuffle={}", self.shuffle as u8),
+            format!("repeat={}", self.repeat as u8),
+            format!("resume={}", self.resume as u8),
             format!("resume_after_seconds={}", self.resume_after_seconds),
             format!("pause_for_microphone={}", self.pause_for_microphone as u8),
             format!("pause_for_full_screen={}", self.pause_for_full_screen as u8),
@@ -197,6 +207,8 @@ mod tests {
             same_loudness: false,
             crossfade: false,
             shuffle: false,
+            repeat: true,
+            resume: false,
             resume_after_seconds: 15,
             pause_for_microphone: false,
             pause_for_full_screen: false,

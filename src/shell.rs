@@ -1,13 +1,16 @@
-//! The tray icon, the folder window, keyboard shortcuts and starting with Windows.
+//! The tray icon, the folder window, keyboard shortcuts, new versions and starting with Windows.
 
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
-use windows::Win32::Foundation::{ERROR_SUCCESS, HWND};
+use windows::Win32::Data::Xml::MsXml::{IXMLHTTPRequest, XMLHTTP60};
+use windows::Win32::Foundation::{E_FAIL, ERROR_SUCCESS, HWND};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::System::Registry::*;
+use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{HSTRING, PCWSTR, Result, w};
+use windows::core::{BSTR, HSTRING, PCWSTR, Result, w};
 
 pub struct Tray {
     data: NOTIFYICONDATAW,
@@ -127,11 +130,46 @@ pub fn pick_folder(window: HWND, current: &Path, title: &str) -> Option<PathBuf>
     }
 }
 
-pub fn open_folder(path: &Path) {
-    let path = HSTRING::from(path.as_os_str());
+/// Opens a folder, or a page in the browser.
+pub fn open(target: impl AsRef<OsStr>) {
+    let target = HSTRING::from(target.as_ref());
     unsafe {
-        ShellExecuteW(None, w!("open"), &path, None, None, SW_SHOWNORMAL);
+        ShellExecuteW(None, w!("open"), &target, None, None, SW_SHOWNORMAL);
     }
+}
+
+/// Asks GitHub for the latest version, such as "1.7.0". Waits for the answer.
+pub fn latest_version() -> Result<String> {
+    let address = "https://api.github.com/repos/adrielfig/Anfin/releases/latest";
+    let none = VARIANT::default();
+    let answer = unsafe {
+        let request: IXMLHTTPRequest = CoCreateInstance(&XMLHTTP60, None, CLSCTX_INPROC_SERVER)?;
+        request.open(
+            &BSTR::from("GET"),
+            &BSTR::from(address),
+            &VARIANT::from(false),
+            &none,
+            &none,
+        )?;
+        request.send(&none)?;
+        String::from_utf16_lossy(&request.responseText()?)
+    };
+    version_in(&answer).ok_or_else(|| E_FAIL.into())
+}
+
+/// Finds the version in `"tag_name": "v1.7.0"`.
+fn version_in(answer: &str) -> Option<String> {
+    let tag = answer.split("\"tag_name\"").nth(1)?.split('"').nth(1)?;
+    tag.strip_prefix('v').map(String::from)
+}
+
+/// `latest` is never a beta, so with the same numbers it is newer than a beta.
+pub fn is_newer(latest: &str, current: &str) -> bool {
+    let numbers = |version: &str| -> Vec<u32> {
+        let version = version.split('-').next().unwrap_or_default();
+        version.split('.').filter_map(|n| n.parse().ok()).collect()
+    };
+    latest != current && numbers(latest) >= numbers(current)
 }
 
 pub struct Shortcuts {
@@ -217,10 +255,33 @@ pub fn set_start_with_windows(on: bool) -> bool {
         let Ok(exe) = std::env::current_exe() else {
             return false;
         };
-        let value: Vec<u16> = format!("\"{}\"\0", exe.display()).encode_utf16().collect();
+        let value: Vec<u16> =
+            format!("\"{}\" --background\0", exe.display()).encode_utf16().collect();
         let bytes = (value.len() * 2) as u32;
         let data = Some(value.as_ptr() as *const _);
         RegSetKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME, REG_SZ.0, data, bytes)
             == ERROR_SUCCESS
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_the_version_in_the_answer() {
+        let answer = r#"{"id": 1, "tag_name": "v1.7.0", "name": "Anfin 1.7.0"}"#;
+        assert_eq!(version_in(answer).as_deref(), Some("1.7.0"));
+        assert_eq!(version_in(&answer.replace(": ", ":")).as_deref(), Some("1.7.0"));
+        assert_eq!(version_in(r#"{"message": "API rate limit exceeded"}"#), None);
+    }
+
+    #[test]
+    fn only_a_newer_version_is_an_update() {
+        assert!(is_newer("1.10.0", "1.9.0"));
+        assert!(is_newer("1.7.0", "1.7.0-beta.1"));
+        assert!(!is_newer("1.7.0", "1.7.0"));
+        assert!(!is_newer("1.6.0", "1.7.0"));
+        assert!(!is_newer("1.6.0", "1.7.0-beta.1"));
     }
 }

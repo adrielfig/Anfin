@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Measures the processor and memory use of Anfin while playing, waiting and paused.
+  Measures the processor and memory use of Anfin while playing, waiting, paused and with its window open.
 .DESCRIPTION
   Counts processor cycles, which is far more precise than the usual CPU time (that one only moves
-  in steps of about 16 ms). Close Anfin first, and leave the PC silent. Takes about 90 seconds.
+  in steps of about 16 ms). Close Anfin first, and leave the PC silent. Takes about 2 minutes.
 .EXAMPLE
   .\scripts\benchmark.ps1 -Music "$HOME\Music"
 #>
@@ -60,7 +60,7 @@ function Measure-State([string]$State) {
 
 $app = $other = $null
 try {
-    $app = Start-Process $Exe -ArgumentList '--config', "`"$work\bench.ini`"", '--log' -PassThru
+    $app = Start-Process $Exe -ArgumentList '--config', "`"$work\bench.ini`"", '--log', '--background' -PassThru
     Start-Sleep 6
     if (-not (Select-String 'playing from' "$work\bench.log")) { throw 'Anfin is not playing. Is another app making sound?' }
     $rows = @(Measure-State 'Playing')
@@ -71,9 +71,15 @@ try {
     $rows += Measure-State 'Waiting (another app is playing)'
 
     $window = [Native]::FindWindowW('AnfinWindow', 'Anfin')
-    [void][Native]::PostMessageW($window, 0x8000, 0, 0x203) # double-click on the tray icon
+    [void][Native]::PostMessageW($window, 0x312, 0, 0) # the shortcut to pause or resume
     Start-Sleep 4
     $rows += Measure-State 'Paused by the user'
+
+    Stop-Process -Id $other.Id
+    [void][Native]::PostMessageW($window, 0x312, 0, 0)
+    [void][Native]::PostMessageW($window, 0x8000, 0, 0x202) # click on the tray icon
+    Start-Sleep 6
+    $rows += Measure-State 'Playing, with the window open'
 }
 finally {
     $window = [Native]::FindWindowW('AnfinWindow', 'Anfin')

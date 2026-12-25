@@ -12,7 +12,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Português (Brasil)</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 
-<img src="../assets/preview/pt-BR.png" width="820" alt="O menu do Anfin na bandeja do sistema">
+<img src="../assets/preview/pt-BR.png" width="720" alt="A janela do Anfin: a música que está tocando e as configurações">
 
 **[Baixar](https://github.com/adrielfig/Anfin/releases/latest)**
 
@@ -21,21 +21,23 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 ## Recursos
 
 - **Só toca no silêncio.** Abra um vídeo, um jogo ou uma chamada e a música some aos poucos. Depois de alguns segundos de silêncio, ela volta suavemente, do mesmo ponto, mesmo depois de reiniciar.
+- **Uma pequena janela própria.** Clique na lua para ver a capa, o título, o artista e o álbum, voltar, avançar, embaralhar, repetir uma música, ir a qualquer ponto e mudar todas as configurações. Ao fechar, a música continua.
 - **Regras para cada aplicativo.** Deixe um aplicativo pausar a música, ignore só as notificações dele ou ignore-o por completo. Com as notificações do Discord ignoradas, um aviso não para a música, mas uma chamada para.
 - **Respeita chamadas e tela cheia.** A música continua pausada enquanto um aplicativo usa o microfone, para não voltar em um momento de silêncio da chamada, e enquanto um jogo ou filme ocupa a tela. As duas opções podem ser desligadas, e dá para ignorar o microfone de qualquer aplicativo.
 - **Funciona com aplicativos que captam áudio.** Gravadores de replay e equalizadores repetem o som do PC, e isso faz players parecidos pararem e voltarem sem fim. O Anfin os reconhece e ignora.
-- **Sua própria música.** Adicione quantas pastas quiser, com as subpastas, e troque entre elas no menu: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
+- **Sua própria música.** Adicione quantas pastas quiser, com as subpastas, e troque entre elas nas configurações: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
 - **Volume equilibrado e transição suave.** Músicas altas e baixas tocam com um volume parecido, e cada uma começa suavemente sobre o fim da anterior.
 - **Escolha onde ela toca.** Siga a saída de áudio do Windows ou escolha outra, como as caixas de som enquanto você usa fones. Se ela for desconectada, a música vai para a saída do Windows até ela voltar.
-- **Atalhos de teclado.** Pause com Ctrl+Alt+F9, pule a música com Ctrl+Alt+F10 e diminua ou aumente o volume com Ctrl+Alt+F11 e Ctrl+Alt+F12. Dá para escolher outras teclas no menu.
+- **Atalhos de teclado.** Pause com Ctrl+Alt+F9, pule a música com Ctrl+Alt+F10 e diminua ou aumente o volume com Ctrl+Alt+F11 e Ctrl+Alt+F12. Dá para escolher outras teclas nas configurações.
 - **Leve.** Um único programa pequeno, sem instalador e sem precisar de outros softwares. Ele descansa enquanto está pausado.
+- **Atualizações quando você quiser.** As configurações mostram a sua versão. Com um clique, você procura uma mais nova no GitHub. O Anfin nunca acessa a internet sozinho.
 - **8 idiomas.** Inglês, alemão, espanhol, francês, português, chinês, japonês e coreano. Segue o idioma do Windows ou o que você escolher.
 
 ## Primeiros passos
 
 1. Baixe o `Anfin.exe` da [versão mais recente](https://github.com/adrielfig/Anfin/releases/latest) e coloque-o em uma pasta só dele.
 2. Abra-o. Uma lua aparece na bandeja do sistema, perto do relógio: dourada tocando, cinza em descanso.
-3. Clique na lua com o botão direito e use **Pastas → Adicionar pasta…**. Com dois cliques, você pausa ou continua.
+3. Clique na lua para abrir a janela, depois na engrenagem, e escolha sua pasta em **Música → Pasta → Adicionar pasta…**. Com o botão direito na lua, você pausa, avança ou sai.
 
 O `Anfin.exe` é para a maioria dos PCs, com Windows de 64 bits. Para Windows de 32 bits, use o `Anfin-x86.exe` e, para Windows em ARM, o `Anfin-arm64.exe`. Testado no Windows 10. O programa não é assinado, então o Windows pode mostrar um aviso na primeira vez.
 
@@ -49,10 +51,11 @@ O `Anfin.exe` é para a maioria dos PCs, com Windows de 64 bits. Para Windows de
 | Igualar o volume das músicas | Ligado |
 | Transição suave entre músicas | Ligado |
 | Ordem aleatória | Ligada |
+| Repetir a música | Desligado |
 | Aplicativos ignorados | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Pausar enquanto um aplicativo usa o microfone | Ligado, exceto HasteClip e OBS Studio |
 | Pausar em tela cheia | Ligado |
-| Voltar após silêncio de | 8 segundos |
+| Voltar após o silêncio | Ligado, após 8 segundos |
 | Atalhos de teclado | Ctrl+Alt + F9, F10, F11, F12 |
 | Iniciar com o Windows | Desligado |
 | Idioma | Igual ao Windows |
@@ -63,11 +66,12 @@ As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anf
 
 | Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
 | --- | ---: | ---: | ---: | ---: |
-| Tocando | 1,44% | 0,36% | 9,0 MB | 23,2 MB |
-| Ocioso: outro aplicativo tocando | 0,36% | 0,09% | 5,1 MB | 20,4 MB |
-| Ocioso: pausado por você | 0,23% | 0,06% | 5,1 MB | 20,4 MB |
+| Tocando | 1,46% | 0,36% | 8,3 MB | 22,8 MB |
+| Ocioso: outro aplicativo tocando | 0,29% | 0,07% | 5,8 MB | 21,0 MB |
+| Ocioso: pausado por você | 0,21% | 0,05% | 5,8 MB | 21,0 MB |
+| Tocando, com a janela aberta | 2,19% | 0,55% | 14,2 MB | 45,5 MB |
 
-Versão 1.6.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
+Versão 1.7.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Depois que a janela é aberta uma vez, cerca de 6 MB continuam em uso até o Anfin reiniciar. Para medir no seu, use o PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

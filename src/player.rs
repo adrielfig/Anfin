@@ -173,6 +173,15 @@ impl Player {
         }
     }
 
+    pub fn seek(&mut self, seconds: f64) {
+        match &self.engine {
+            Some(engine) if self.start_at.is_none() => {
+                let _ = unsafe { engine.SetCurrentTime(seconds) };
+            }
+            _ => self.start_at = Some(seconds),
+        }
+    }
+
     /// How long the song still has. None if unknown, or if it is too short for a crossfade.
     pub fn seconds_left(&self) -> Option<f64> {
         let duration = unsafe { self.engine.as_ref()?.GetDuration() };

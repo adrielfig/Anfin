@@ -10,18 +10,28 @@ pub struct Playlist {
     /// The next song is at the end.
     pending: Vec<PathBuf>,
     pub last: Option<PathBuf>,
+    /// The songs before `last`, the most recent at the end.
+    history: Vec<PathBuf>,
     seed: u64,
 }
 
 impl Playlist {
     pub fn new(folder: PathBuf, shuffle: bool, seed: u64) -> Self {
-        Playlist { folder, shuffle, pending: Vec::new(), last: None, seed: seed | 1 }
+        Playlist {
+            folder,
+            shuffle,
+            pending: Vec::new(),
+            last: None,
+            history: Vec::new(),
+            seed: seed | 1,
+        }
     }
 
     pub fn set_folder(&mut self, folder: PathBuf) {
         self.folder = folder;
         self.pending.clear();
         self.last = None;
+        self.history.clear();
     }
 
     pub fn set_shuffle(&mut self, shuffle: bool) {
@@ -34,8 +44,16 @@ impl Playlist {
         if self.pending.is_empty() {
             self.refill();
         }
-        self.last = self.pending.pop();
-        self.last.clone()
+        let song = self.pending.pop()?;
+        self.history.extend(self.last.replace(song.clone()));
+        Some(song)
+    }
+
+    /// Goes back one song. The current one becomes the next again.
+    pub fn previous(&mut self) -> Option<PathBuf> {
+        let song = self.history.pop()?;
+        self.pending.extend(self.last.replace(song.clone()));
+        Some(song)
     }
 
     fn refill(&mut self) {
@@ -149,6 +167,19 @@ mod tests {
         let mut list = Playlist::new(dir.clone(), false, 1);
         let names: Vec<String> = (0..5).map(|_| title(&list.next().unwrap())).collect();
         assert_eq!(names, ["a", "b", "C", "a", "b"]);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn goes_back_and_forward_again() {
+        let dir = folder("back", &["a.mp3", "b.mp3", "c.mp3"]);
+        let mut list = Playlist::new(dir.clone(), true, 7);
+        assert_eq!(list.previous(), None);
+        let songs: Vec<_> = (0..5).map(|_| list.next()).collect();
+        assert_eq!(list.previous(), songs[3]);
+        assert_eq!(list.previous(), songs[2]);
+        assert_eq!(list.next(), songs[3]);
+        assert_eq!(list.next(), songs[4]);
         std::fs::remove_dir_all(dir).unwrap();
     }
 
