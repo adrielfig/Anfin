@@ -27,7 +27,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 - **Sua própria música.** Adicione quantas pastas quiser, com as subpastas, e troque entre elas no menu: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
 - **Volume equilibrado e transição suave.** Músicas altas e baixas tocam com um volume parecido, e cada uma começa suavemente sobre o fim da anterior.
 - **Noites mais tranquilas.** Escolha quando o seu dia começa e termina. À noite, a música pode tocar normalmente, mais baixo ou não tocar.
-- **Atalhos de teclado.** Pause com Ctrl+Alt+F9 e pule a música com Ctrl+Alt+F10, ou escolha outras teclas no menu.
+- **Atalhos de teclado.** Pause com Ctrl+Alt+F9, pule a música com Ctrl+Alt+F10 e diminua ou aumente o volume com Ctrl+Alt+F11 e Ctrl+Alt+F12. Dá para escolher outras teclas no menu.
 - **Leve.** Um único programa pequeno, sem instalador e sem precisar de outros softwares. Ele descansa enquanto está pausado.
 - **8 idiomas.** Inglês, alemão, espanhol, francês, português, chinês, japonês e coreano. Segue o idioma do Windows ou o que você escolher.
 
@@ -53,7 +53,7 @@ Feito para Windows de 64 bits e testado no Windows 10. O programa não é assina
 | Pausar em tela cheia | Ligado |
 | Voltar após silêncio de | 8 segundos |
 | Horários | Dia das 8:00 às 22:00, tocando normalmente à noite |
-| Atalhos de teclado | Ctrl+Alt+F9, Ctrl+Alt+F10 |
+| Atalhos de teclado | Ctrl+Alt + F9, F10, F11, F12 |
 | Iniciar com o Windows | Desligado |
 | Idioma | Igual ao Windows |
 

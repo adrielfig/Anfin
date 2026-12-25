@@ -27,7 +27,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 - **Your own music.** Add as many folders as you like, subfolders included, and switch between them in the menu: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
 - **Even and smooth.** Loud and quiet songs play at about the same loudness, and each song begins softly over the end of the last one.
 - **Quieter nights.** Choose when your day starts and ends. At night, the music can go on as usual, play more quietly or not play at all.
-- **Keyboard shortcuts.** Pause with Ctrl+Alt+F9 and skip a song with Ctrl+Alt+F10, or pick other keys in the menu.
+- **Keyboard shortcuts.** Pause with Ctrl+Alt+F9, skip a song with Ctrl+Alt+F10, and lower or raise the volume with Ctrl+Alt+F11 and Ctrl+Alt+F12. You can pick other keys in the menu.
 - **Light.** One small program, with no installer and no other software needed. It rests while paused.
 - **8 languages.** English, German, Spanish, French, Portuguese, Chinese, Japanese and Korean. It follows the language of Windows, or the one you choose.
 
@@ -53,7 +53,7 @@ Made for 64-bit Windows and tested on Windows 10. The program is not signed, so 
 | Pause in full screen | On |
 | Resume after silence of | 8 seconds |
 | Hours | Day from 8:00 to 22:00, playing as usual at night |
-| Keyboard shortcuts | Ctrl+Alt+F9, Ctrl+Alt+F10 |
+| Keyboard shortcuts | Ctrl+Alt + F9, F10, F11, F12 |
 | Start with Windows | Off |
 | Language | Same as Windows |
 

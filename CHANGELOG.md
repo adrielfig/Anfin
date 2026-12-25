@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.3.0-beta.1
+## 1.3.0
 
 - Keyboard shortcuts for the volume: Ctrl+Alt+F11 lowers it and Ctrl+Alt+F12 raises it, 10% at a time. The other sets of shortcuts have them too.
+- The **Keyboard shortcuts** menu says what each key does.
 
 ## 1.2.0
 

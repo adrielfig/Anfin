@@ -155,16 +155,13 @@ impl App {
 
         let current = shell::shortcuts(&config.shortcuts);
         let keys = |keys: fn(&shell::Shortcuts) -> &'static str| current.map_or("", keys);
+        let next = format!("{}\t{}", t.next, keys(|s| s.next));
+        let volume_down = format!("{}\t{}", t.volume_down, keys(|s| s.volume_down));
+        let volume_up = format!("{}\t{}", t.volume_up, keys(|s| s.volume_up));
 
         let mut volume = vec![
-            choice(
-                &format!("{}\t{}", t.volume_up, keys(|s| s.volume_up)),
-                Command::ChangeVolume(10),
-            ),
-            choice(
-                &format!("{}\t{}", t.volume_down, keys(|s| s.volume_down)),
-                Command::ChangeVolume(-10),
-            ),
+            choice(&volume_up, Command::ChangeVolume(10)),
+            choice(&volume_down, Command::ChangeVolume(-10)),
             Separator,
         ];
         for percent in (10..=100).step_by(10) {
@@ -204,12 +201,22 @@ impl App {
             night(t.night_pause, AtNight::Pause),
         ];
 
-        let mut shortcuts =
-            vec![check(t.shortcuts_off, current.is_none(), Command::SetShortcuts("off"))];
+        let mut shortcuts = vec![
+            choice(
+                &format!("{}\t{}", t.pause_or_resume, keys(|s| s.pause)),
+                Command::PauseOrResume,
+            ),
+            choice(&next, Command::NextSong),
+            choice(&volume_down, Command::ChangeVolume(-10)),
+            choice(&volume_up, Command::ChangeVolume(10)),
+            Separator,
+            label(t.shortcuts_choose),
+        ];
         for s in &shell::SHORTCUTS {
             let checked = s.pause == config.shortcuts;
             shortcuts.push(check(s.name, checked, Command::SetShortcuts(s.pause)));
         }
+        shortcuts.push(check(t.shortcuts_off, current.is_none(), Command::SetShortcuts("off")));
 
         let mut languages = Vec::new();
         for (code, name) in [("auto", t.language_auto)]
@@ -224,7 +231,7 @@ impl App {
         vec![
             label(&self.status()),
             choice(&format!("{pause}\t{}", keys(|s| s.pause)), Command::PauseOrResume),
-            choice(&format!("{}\t{}", t.next, keys(|s| s.next)), Command::NextSong),
+            choice(&next, Command::NextSong),
             Separator,
             submenu(t.folders, folders),
             submenu(t.volume, volume),

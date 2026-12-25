@@ -27,7 +27,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 - **Votre propre musique.** Ajoutez autant de dossiers que vous voulez, sous-dossiers compris, et passez de l'un à l'autre dans le menu : MP3, M4A, AAC, FLAC, WAV et WMA. La lecture aléatoire joue chaque morceau une fois avant de recommencer.
 - **Volume égal et transitions douces.** Les morceaux forts et faibles sont joués à peu près au même volume, et chacun commence doucement sur la fin du précédent.
 - **Des nuits plus calmes.** Choisissez quand votre jour commence et finit. La nuit, la musique peut continuer normalement, jouer moins fort ou ne pas jouer.
-- **Raccourcis clavier.** Mettez en pause avec Ctrl+Alt+F9 et passez au morceau suivant avec Ctrl+Alt+F10, ou choisissez d'autres touches dans le menu.
+- **Raccourcis clavier.** Mettez en pause avec Ctrl+Alt+F9, passez au morceau suivant avec Ctrl+Alt+F10, et baissez ou augmentez le volume avec Ctrl+Alt+F11 et Ctrl+Alt+F12. Vous pouvez choisir d'autres touches dans le menu.
 - **Léger.** Un seul petit programme, sans installation ni autre logiciel. Il se repose pendant les pauses.
 - **8 langues.** Anglais, allemand, espagnol, français, portugais, chinois, japonais et coréen. Anfin suit la langue de Windows ou celle de votre choix.
 
@@ -53,7 +53,7 @@ Conçu pour Windows 64 bits et testé sous Windows 10. Le programme n'est pas si
 | Mettre en pause en plein écran | Activé |
 | Reprendre après un silence de | 8 secondes |
 | Horaires | Jour de 8:00 à 22:00, lecture normale la nuit |
-| Raccourcis clavier | Ctrl+Alt+F9, Ctrl+Alt+F10 |
+| Raccourcis clavier | Ctrl+Alt + F9, F10, F11, F12 |
 | Démarrer avec Windows | Désactivé |
 | Langue | Comme Windows |
 

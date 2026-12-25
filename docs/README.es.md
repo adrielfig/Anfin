@@ -27,7 +27,7 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 - **Tu propia música.** Añade todas las carpetas que quieras, con sus subcarpetas, y cambia entre ellas en el menú: MP3, M4A, AAC, FLAC, WAV y WMA. El orden aleatorio reproduce todas las canciones una vez antes de repetir.
 - **Volumen parejo y transiciones suaves.** Las canciones fuertes y las bajas suenan a un volumen parecido, y cada una empieza suavemente sobre el final de la anterior.
 - **Noches más tranquilas.** Elige cuándo empieza y termina tu día. Por la noche, la música puede seguir como siempre, sonar más bajo o no sonar.
-- **Atajos de teclado.** Pausa con Ctrl+Alt+F9 y salta de canción con Ctrl+Alt+F10, o elige otras teclas en el menú.
+- **Atajos de teclado.** Pausa con Ctrl+Alt+F9, salta de canción con Ctrl+Alt+F10 y baja o sube el volumen con Ctrl+Alt+F11 y Ctrl+Alt+F12. Puedes elegir otras teclas en el menú.
 - **Ligero.** Un programa pequeño, sin instalador y sin necesidad de otro software. Descansa mientras está en pausa.
 - **8 idiomas.** Inglés, alemán, español, francés, portugués, chino, japonés y coreano. Sigue el idioma de Windows o el que elijas.
 
@@ -53,7 +53,7 @@ Hecho para Windows de 64 bits y probado en Windows 10. El programa no está firm
 | Pausar en pantalla completa | Activado |
 | Volver tras un silencio de | 8 segundos |
 | Horario | Día de 8:00 a 22:00, por la noche suena como siempre |
-| Atajos de teclado | Ctrl+Alt+F9, Ctrl+Alt+F10 |
+| Atajos de teclado | Ctrl+Alt + F9, F10, F11, F12 |
 | Iniciar con Windows | Desactivado |
 | Idioma | Igual que Windows |
 
