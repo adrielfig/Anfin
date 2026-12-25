@@ -20,8 +20,9 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 
 ## Funciones
 
-- **Solo suena en silencio.** Abre un video, un juego o una llamada y la música se desvanece. Tras unos segundos de silencio vuelve poco a poco, desde el mismo punto.
+- **Solo suena en silencio.** Abre un video, un juego o una llamada y la música se desvanece. Tras unos segundos de silencio vuelve poco a poco, desde el mismo punto, incluso después de reiniciar.
 - **Reglas para cada aplicación.** Deja que una aplicación pause la música, ignora solo sus notificaciones o ignórala por completo. Con las notificaciones de Discord ignoradas, un aviso no detiene la música, pero una llamada sí.
+- **Respeta las llamadas y la pantalla completa.** Sigue en pausa mientras una aplicación usa el micrófono, para que un silencio en la llamada no traiga la música de vuelta, y mientras un juego o una película ocupa la pantalla. Ambas opciones se pueden desactivar, y puedes ignorar el micrófono de cualquier aplicación.
 - **Funciona con aplicaciones que capturan audio.** Los grabadores de repeticiones y los ecualizadores repiten el sonido del PC, y eso hace que reproductores parecidos paren y vuelvan una y otra vez. Anfin los reconoce y los ignora.
 - **Tu propia música.** Elige cualquier carpeta, con sus subcarpetas: MP3, M4A, AAC, FLAC, WAV y WMA. El orden aleatorio reproduce todas las canciones una vez antes de repetir.
 - **Ligero.** Un programa pequeño, sin instalador y sin necesidad de otro software. Descansa mientras está en pausa.
@@ -43,6 +44,8 @@ Hecho para Windows de 64 bits y probado en Windows 10. El programa no está firm
 | Volumen | 50 % |
 | Orden aleatorio | Activado |
 | Volver tras un silencio de | 8 segundos |
+| Pausar mientras una aplicación usa el micrófono | Activado, excepto HasteClip y OBS Studio |
+| Pausar en pantalla completa | Activado |
 | Idioma | Igual que Windows |
 | Aplicaciones ignoradas | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Iniciar con Windows | Desactivado |
@@ -53,11 +56,11 @@ La configuración se guarda en `anfin.ini`, junto al programa. Para quitar Anfin
 
 | Estado | CPU (un núcleo) | CPU (todo el PC) | Memoria privada | Espacio de trabajo |
 | --- | ---: | ---: | ---: | ---: |
-| Reproduciendo | 1,32% | 0,33% | 8,2 MB | 23,0 MB |
-| En reposo: suena otra aplicación | 0,17% | 0,04% | 5,1 MB | 21,1 MB |
-| En reposo: en pausa por ti | 0,13% | 0,03% | 5,1 MB | 21,1 MB |
+| Reproduciendo | 1,52% | 0,38% | 7,5 MB | 22,3 MB |
+| En reposo: suena otra aplicación | 0,29% | 0,07% | 4,9 MB | 20,8 MB |
+| En reposo: en pausa por ti | 0,23% | 0,06% | 4,9 MB | 20,8 MB |
 
-Versión 1.0.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Para medir el tuyo, usa PowerShell 7:
+Versión 1.1.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Para medir el tuyo, usa PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

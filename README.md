@@ -20,8 +20,9 @@ Background music that plays when nothing else is making sound, and steps aside w
 
 ## Features
 
-- **Plays only in silence.** Start a video, a game or a call and the music fades out. After a few seconds of silence it fades back in, from the same point.
+- **Plays only in silence.** Start a video, a game or a call and the music fades out. After a few seconds of silence it fades back in, from the same point, even after a restart.
 - **Rules for each app.** Let an app pause the music, ignore only its notifications, or ignore it completely. With its notifications ignored, a Discord ping does not stop the music, but a call does.
+- **Respects calls and full screen.** It stays paused while an app uses the microphone, so a silent moment in a call does not bring the music back, and while a game or a film fills the screen. Both can be turned off, and any app can be ignored for the microphone.
 - **Works with apps that capture audio.** Replay recorders and equalizers repeat the sound of the PC, which makes similar players stop and start over and over. Anfin recognizes them and ignores them.
 - **Your own music.** Choose any folder, subfolders included: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
 - **Light.** One small program, with no installer and no other software needed. It rests while paused.
@@ -43,6 +44,8 @@ Made for 64-bit Windows and tested on Windows 10. The program is not signed, so 
 | Volume | 50% |
 | Shuffle | On |
 | Resume after silence of | 8 seconds |
+| Pause while an app uses the microphone | On, ignoring HasteClip and OBS Studio |
+| Pause in full screen | On |
 | Language | Same as Windows |
 | Ignored apps | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Start with Windows | Off |
@@ -53,11 +56,11 @@ Settings are kept in `anfin.ini`, beside the program. To remove Anfin, turn off 
 
 | State | CPU (one core) | CPU (whole PC) | Private memory | Working set |
 | --- | ---: | ---: | ---: | ---: |
-| Playing | 1.32% | 0.33% | 8.2 MB | 23.0 MB |
-| Idle: another app is playing | 0.17% | 0.04% | 5.1 MB | 21.1 MB |
-| Idle: paused by you | 0.13% | 0.03% | 5.1 MB | 21.1 MB |
+| Playing | 1.52% | 0.38% | 7.5 MB | 22.3 MB |
+| Idle: another app is playing | 0.29% | 0.07% | 4.9 MB | 20.8 MB |
+| Idle: paused by you | 0.23% | 0.06% | 4.9 MB | 20.8 MB |
 
-Version 1.0.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
+Version 1.1.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

@@ -20,8 +20,9 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 
 ## Fonctionnalités
 
-- **Ne joue que dans le silence.** Lancez une vidéo, un jeu ou un appel et la musique s'estompe. Après quelques secondes de silence, elle revient en douceur, au même endroit.
+- **Ne joue que dans le silence.** Lancez une vidéo, un jeu ou un appel et la musique s'estompe. Après quelques secondes de silence, elle revient en douceur, au même endroit, même après un redémarrage.
 - **Des règles pour chaque application.** Laissez une application mettre la musique en pause, ignorez seulement ses notifications ou ignorez-la complètement. Si vous ignorez les notifications de Discord, une alerte n'arrête pas la musique, mais un appel si.
+- **Respecte les appels et le plein écran.** La musique reste en pause tant qu'une application utilise le micro, pour ne pas revenir pendant un silence dans un appel, et tant qu'un jeu ou un film occupe l'écran. Les deux options se désactivent, et le micro de chaque application peut être ignoré.
 - **Compatible avec les applications qui capturent le son.** Les enregistreurs de séquences et les égaliseurs répètent le son du PC, ce qui fait sans cesse s'arrêter et repartir les lecteurs de ce genre. Anfin les reconnaît et les ignore.
 - **Votre propre musique.** Choisissez n'importe quel dossier, sous-dossiers compris : MP3, M4A, AAC, FLAC, WAV et WMA. La lecture aléatoire joue chaque morceau une fois avant de recommencer.
 - **Léger.** Un seul petit programme, sans installation ni autre logiciel. Il se repose pendant les pauses.
@@ -43,6 +44,8 @@ Conçu pour Windows 64 bits et testé sous Windows 10. Le programme n'est pas si
 | Volume | 50 % |
 | Lecture aléatoire | Activée |
 | Reprendre après un silence de | 8 secondes |
+| Mettre en pause quand une application utilise le micro | Activé, sauf HasteClip et OBS Studio |
+| Mettre en pause en plein écran | Activé |
 | Langue | Comme Windows |
 | Applications ignorées | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Démarrer avec Windows | Désactivé |
@@ -53,11 +56,11 @@ Les réglages sont conservés dans `anfin.ini`, à côté du programme. Pour ret
 
 | État | CPU (un cœur) | CPU (tout le PC) | Mémoire privée | Plage de travail |
 | --- | ---: | ---: | ---: | ---: |
-| Lecture | 1,32% | 0,33% | 8,2 MB | 23,0 MB |
-| Au repos : une autre application joue | 0,17% | 0,04% | 5,1 MB | 21,1 MB |
-| Au repos : en pause par vous | 0,13% | 0,03% | 5,1 MB | 21,1 MB |
+| Lecture | 1,52% | 0,38% | 7,5 MB | 22,3 MB |
+| Au repos : une autre application joue | 0,29% | 0,07% | 4,9 MB | 20,8 MB |
+| Au repos : en pause par vous | 0,23% | 0,06% | 4,9 MB | 20,8 MB |
 
-Version 1.0.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Pour mesurer chez vous, utilisez PowerShell 7 :
+Version 1.1.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Pour mesurer chez vous, utilisez PowerShell 7 :
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

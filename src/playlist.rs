@@ -5,10 +5,11 @@ use std::path::{Path, PathBuf};
 const EXTENSIONS: [&str; 6] = ["mp3", "m4a", "aac", "flac", "wav", "wma"];
 
 pub struct Playlist {
-    pub folder: PathBuf,
-    pub shuffle: bool,
-    pending: Vec<PathBuf>, // played from the end
-    last: Option<PathBuf>,
+    folder: PathBuf,
+    shuffle: bool,
+    /// The next song is at the end.
+    pending: Vec<PathBuf>,
+    pub last: Option<PathBuf>,
     seed: u64,
 }
 
@@ -69,7 +70,9 @@ impl Playlist {
 }
 
 fn collect(folder: &Path, out: &mut Vec<PathBuf>, depth: u32) {
-    let Ok(entries) = std::fs::read_dir(folder) else { return };
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
@@ -91,12 +94,16 @@ pub fn title(path: &Path) -> String {
     let name = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     let clean = match name.rsplit_once('_') {
         Some((front, "spotdown.org")) => front,
-        Some((front, id)) if id.len() == 22 && id.chars().all(|c| c.is_ascii_alphanumeric()) => front,
+        Some((front, id)) if id.len() == 22 && id.chars().all(|c| c.is_ascii_alphanumeric()) => {
+            front
+        }
         _ => &name,
     };
     // Some names hold only invisible direction marks.
-    let visible: String =
-        clean.chars().filter(|c| !matches!(*c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}')).collect();
+    let visible: String = clean
+        .chars()
+        .filter(|c| !matches!(*c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}'))
+        .collect();
     visible.trim().to_string()
 }
 
@@ -153,7 +160,10 @@ mod tests {
     #[test]
     fn titles_lose_the_track_id() {
         let t = |s: &str| title(Path::new(s));
-        assert_eq!(t("Bonnie's Lullaby (piano)_4ZlWZpYYAyweHjRvm499SS.mp3"), "Bonnie's Lullaby (piano)");
+        assert_eq!(
+            t("Bonnie's Lullaby (piano)_4ZlWZpYYAyweHjRvm499SS.mp3"),
+            "Bonnie's Lullaby (piano)"
+        );
         assert_eq!(t("Until Dawn - slowed_spotdown.org.mp3"), "Until Dawn - slowed");
         assert_eq!(t("my_song.mp3"), "my_song");
         assert_eq!(t("\u{200e}\u{200e}_3xR3PCLVKItTj3xs77jiqn.mp3"), "");

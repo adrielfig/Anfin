@@ -20,8 +20,9 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 
 ## Funktionen
 
-- **Spielt nur bei Stille.** Startest du ein Video, ein Spiel oder einen Anruf, wird die Musik ausgeblendet. Nach einigen Sekunden Stille kommt sie an derselben Stelle zurück.
+- **Spielt nur bei Stille.** Startest du ein Video, ein Spiel oder einen Anruf, wird die Musik ausgeblendet. Nach einigen Sekunden Stille kommt sie an derselben Stelle zurück, auch nach einem Neustart.
 - **Regeln für jede App.** Eine App darf die Musik pausieren, nur ihre Benachrichtigungen werden ignoriert oder sie wird ganz ignoriert. Sind die Benachrichtigungen von Discord ignoriert, stoppt ein Hinweiston die Musik nicht, ein Anruf schon.
+- **Nimmt Rücksicht auf Anrufe und Vollbild.** Die Musik bleibt pausiert, solange eine App das Mikrofon verwendet, damit sie in einer Gesprächspause nicht zurückkommt, und solange ein Spiel oder Film den Bildschirm füllt. Beides lässt sich abschalten, und beim Mikrofon kann jede App ignoriert werden.
 - **Funktioniert mit Apps, die Ton aufnehmen.** Replay-Rekorder und Equalizer geben den Ton des PCs wieder, sodass ähnliche Player ständig stoppen und starten. Anfin erkennt und ignoriert sie.
 - **Deine eigene Musik.** Wähle einen beliebigen Ordner, auch mit Unterordnern: MP3, M4A, AAC, FLAC, WAV und WMA. Die Zufallswiedergabe spielt jeden Titel einmal, bevor sich etwas wiederholt.
 - **Sparsam.** Ein kleines Programm ohne Installation und ohne weitere Software. In der Pause ruht es.
@@ -43,6 +44,8 @@ Für 64-Bit-Windows, getestet unter Windows 10. Das Programm ist nicht signiert,
 | Lautstärke | 50 % |
 | Zufallswiedergabe | Ein |
 | Fortsetzen nach Stille von | 8 Sekunden |
+| Pausieren, während eine App das Mikrofon verwendet | Ein, außer HasteClip und OBS Studio |
+| Bei Vollbild pausieren | Ein |
 | Sprache | Wie Windows |
 | Ignorierte Apps | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Mit Windows starten | Aus |
@@ -53,11 +56,11 @@ Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit 
 
 | Zustand | CPU (ein Kern) | CPU (ganzer PC) | Privater Speicher | Arbeitssatz |
 | --- | ---: | ---: | ---: | ---: |
-| Wiedergabe | 1,32% | 0,33% | 8,2 MB | 23,0 MB |
-| Leerlauf: eine andere App spielt | 0,17% | 0,04% | 5,1 MB | 21,1 MB |
-| Leerlauf: von dir pausiert | 0,13% | 0,03% | 5,1 MB | 21,1 MB |
+| Wiedergabe | 1,52% | 0,38% | 7,5 MB | 22,3 MB |
+| Leerlauf: eine andere App spielt | 0,29% | 0,07% | 4,9 MB | 20,8 MB |
+| Leerlauf: von dir pausiert | 0,23% | 0,06% | 4,9 MB | 20,8 MB |
 
-Version 1.0.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
+Version 1.1.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

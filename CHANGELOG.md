@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Stays paused while an app uses the microphone, so that silence in a call does not bring the music back. Apps can be ignored in the **Microphone** menu.
+- Pauses while an app is in full screen. This can be turned off in the menu.
+- After a restart, goes on with the same song from the same point.
+- Simpler code, with the whole menu described in one place.
+
 ## 1.0.0
 
 First release.

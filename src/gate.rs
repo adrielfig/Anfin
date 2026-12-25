@@ -1,394 +1,406 @@
-//! Decides when the background music may play. No audio or UI in here, so it can be tested alone.
+//! Decides when the music may play. It only looks at snapshots, so it can be tested without audio.
 //!
-//! Apps that capture system audio (replay buffers, equalizers) own an audio session whose meter
-//! shows the sound they capture, ours included. Taking that for "other media" makes a player
-//! pause, hear silence, resume and pause again, forever. Two things prevent it: a list of apps to
-//! ignore, and echo detection, which spots an app that starts and stops together with us.
-//!
-//! An app can also have only its short sounds ignored, so that a chat notification does not stop
-//! the music but a call does.
+//! Apps that capture the PC's audio seem to play whatever is playing, our music included. Taking
+//! that for other media would stop and start the music forever, so an app that starts and stops
+//! together with us is reported as an echo, to be ignored.
 
-use std::collections::{HashMap, HashSet};
-
-/// One app with an audio session, and the level it shows right now.
-#[derive(Clone, Debug, PartialEq)]
-pub struct AppLevel {
-    pub name: String,
-    pub peak: f32,
-}
+use crate::config::{Config, Rule, contains};
+use crate::monitor::Snapshot;
+use std::collections::HashMap;
 
 const AUDIBLE: f32 = 0.001;
-/// An echo becomes audible this close to our own start...
-const ECHO_START_MS: u64 = 700;
-/// ...and falls silent this soon after we do.
-const ECHO_STOP_MS: u64 = 1500;
-/// Times in a row before the app is ignored.
-const ECHO_STRIKES: u32 = 2;
-/// Sounds shorter than this, such as notifications, do not pause the music.
 const PAUSE_AFTER_MS: u64 = 600;
-/// An app with only its short sounds ignored counts as media after sounding for this long...
+/// Longer than for sounds, because Alt+Tab and screenshots also cover the screen for a moment.
+const PAUSE_AFTER_FULL_SCREEN_MS: u64 = 2000;
+
+const ECHO_START_MS: u64 = 700;
+const ECHO_STOP_MS: u64 = 1500;
+const ECHO_STRIKES: u32 = 2;
+
+/// With only its notifications ignored, an app counts after this much sound...
 const LONG_SOUND_MS: u64 = 4000;
-/// ...and stops counting after up to three times this long in silence, so that the pauses in a
-/// call do not bring the music back.
-const LONG_SOUND_CAP_MS: u64 = 6000;
-/// A longer hole between two readings (the PC slept) counts as this much time.
+/// ...and until this much is used up again, at a third of the speed, to outlast pauses in speech.
+const LONG_SOUND_MAX_MS: u64 = 6000;
+
+/// Limits the time between two snapshots, for when the PC sleeps.
 const MAX_STEP_MS: u64 = 1000;
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum Reason {
+    Sound(String),
+    Microphone(String),
+    FullScreen(String),
+}
+
+#[derive(Default)]
+struct App {
+    audible_since: Option<u64>,
+    sound_ms: u64,
+    long_sound: bool,
+    echo_suspect: bool,
+    echo_strikes: u32,
+}
+
+#[derive(Default)]
 pub struct Gate {
-    /// Silence needed before the music returns.
-    pub resume_after_ms: u64,
-    ignored: HashSet<String>,
-    short_ignored: HashSet<String>,
-    /// For the apps in `short_ignored`: sound accumulated, and whether they count as media.
-    sounding: HashMap<String, (u64, bool)>,
-    names: HashMap<String, String>,
-    playing: bool,
-    culprit: Option<String>,
-    audible_since: HashMap<String, u64>,
-    strikes: HashMap<String, u32>,
-    suspects: Vec<String>,
-    last: Option<u64>,
-    loud_ms: u64,
+    pub playing: bool,
+    pub paused_by: Option<Reason>,
+    apps: HashMap<String, App>,
+    updated_at: Option<u64>,
+    busy_ms: u64,
     quiet_ms: u64,
     own_since: Option<u64>,
-    own_silent_at: Option<u64>,
+    own_silent_since: Option<u64>,
 }
 
 impl Gate {
-    pub fn new(resume_after_ms: u64) -> Self {
-        Gate {
-            resume_after_ms,
-            ignored: HashSet::new(),
-            short_ignored: HashSet::new(),
-            sounding: HashMap::new(),
-            names: HashMap::new(),
-            playing: false,
-            culprit: None,
-            audible_since: HashMap::new(),
-            strikes: HashMap::new(),
-            suspects: Vec::new(),
-            last: None,
-            loud_ms: 0,
-            quiet_ms: 0,
-            own_since: None,
-            own_silent_at: None,
-        }
-    }
-
-    /// Sets the apps never taken for media, and those whose short sounds alone are ignored.
-    pub fn set_rules(&mut self, ignored: &[String], short_ignored: &[String]) {
-        let lower = |names: &[String]| names.iter().map(|n| n.to_lowercase()).collect();
-        self.ignored = lower(ignored);
-        self.short_ignored = lower(short_ignored);
-        let keep = &self.short_ignored;
-        self.sounding.retain(|k, _| keep.contains(k));
-    }
-
-    pub fn playing(&self) -> bool {
-        self.playing
-    }
-
-    /// The app that is keeping the music paused, if any.
-    pub fn culprit(&self) -> Option<&str> {
-        self.culprit.as_deref()
-    }
-
-    /// Feeds one reading. Returns the name of an app just found to be an echo of our own music;
-    /// it is already ignored, and the caller may want to save that.
-    pub fn update(&mut self, now: u64, others: &[AppLevel], own_audible: bool) -> Option<String> {
-        let step = self.last.map_or(0, |l| now.saturating_sub(l).min(MAX_STEP_MS));
-        self.last = Some(now);
-
-        // Keyed in lower case; `names` keeps the original spelling for messages.
-        let mut loud = HashSet::new();
-        for app in others.iter().filter(|o| o.peak > AUDIBLE) {
-            let key = app.name.to_lowercase();
-            self.names.entry(key.clone()).or_insert_with(|| app.name.clone());
-            self.audible_since.entry(key.clone()).or_insert(now);
-            loud.insert(key);
-        }
-        self.audible_since.retain(|k, _| loud.contains(k));
-        for key in &self.short_ignored {
-            let (sound, counts) = self.sounding.entry(key.clone()).or_default();
-            if loud.contains(key) {
-                *sound = (*sound + step).min(LONG_SOUND_CAP_MS);
-                *counts |= *sound >= LONG_SOUND_MS;
-            } else {
-                *sound = sound.saturating_sub(step.div_ceil(3));
-                *counts &= *sound > 0;
-            }
-        }
-
-        if own_audible {
-            self.own_since.get_or_insert(now);
-            self.own_silent_at = None;
-        } else {
-            self.own_silent_at.get_or_insert(now);
-        }
+    /// Takes the time in milliseconds. Returns an app found to be an echo of our music.
+    pub fn update(&mut self, now: u64, snapshot: &Snapshot, config: &Config) -> Option<String> {
+        let step = self.updated_at.map_or(0, |at| (now - at).min(MAX_STEP_MS));
+        self.updated_at = Some(now);
+        self.track_sounds(now, step, snapshot);
+        let reason = self.reason_to_pause(snapshot, config);
 
         if self.playing {
-            let real = self.real(&loud);
-            self.loud_ms = if real.is_empty() { 0 } else { self.loud_ms + step };
-            if self.loud_ms >= PAUSE_AFTER_MS {
-                let (echoes, genuine): (Vec<_>, Vec<_>) =
-                    real.iter().cloned().partition(|n| self.started_with_us(n));
-                for name in &genuine {
-                    self.strikes.remove(name);
-                }
-                self.suspects = echoes;
-                self.culprit = real.first().map(|n| self.names[n].clone());
+            let limit = match reason {
+                Some(Reason::FullScreen(_)) => PAUSE_AFTER_FULL_SCREEN_MS,
+                _ => PAUSE_AFTER_MS,
+            };
+            self.busy_ms = if reason.is_some() { self.busy_ms + step } else { 0 };
+            if self.busy_ms >= limit {
                 self.playing = false;
+                self.paused_by = reason;
                 self.quiet_ms = 0;
+                self.mark_echo_suspects(config);
             }
             return None;
         }
 
-        let found = self.judge_suspects(now, &loud);
-        let real = self.real(&loud);
-        if let Some(name) = real.first() {
+        let echo = self.find_echo(now);
+        if reason.is_some() {
+            self.paused_by = reason;
             self.quiet_ms = 0;
-            self.culprit = Some(self.names[name].clone());
         } else {
-            self.quiet_ms += step;
-            if self.quiet_ms >= self.resume_after_ms {
+            self.quiet_ms = self.quiet_ms.saturating_add(step);
+            if self.quiet_ms >= config.resume_after_seconds as u64 * 1000 {
                 self.playing = true;
-                self.culprit = None;
-                self.loud_ms = 0;
+                self.paused_by = None;
+                self.busy_ms = 0;
                 self.own_since = None;
-                self.suspects.clear();
             }
         }
-        found
+        echo
     }
 
-    /// Starts over. The music returns at the next silent reading, or after the usual silence.
-    pub fn reset(&mut self, resume_at_once: bool) {
-        self.playing = false;
-        self.culprit = None;
-        self.loud_ms = 0;
-        self.own_since = None;
-        self.suspects.clear();
-        self.quiet_ms = if resume_at_once { self.resume_after_ms } else { 0 };
-    }
-
-    /// Apps that count as other media now, sorted so that messages are stable.
-    fn real(&self, loud: &HashSet<String>) -> Vec<String> {
-        let mut names: Vec<String> = loud
-            .iter()
-            .filter(|k| !self.short_ignored.contains(*k))
-            .chain(self.sounding.iter().filter(|(_, s)| s.1).map(|(k, _)| k))
-            .filter(|k| !self.ignored.contains(*k))
-            .cloned()
-            .collect();
-        names.sort();
-        names
-    }
-
-    fn started_with_us(&self, key: &str) -> bool {
-        match (self.own_since, self.audible_since.get(key)) {
-            (Some(own), Some(&since)) => since.abs_diff(own) <= ECHO_START_MS,
-            _ => false,
+    /// Skips the wait: the music returns as soon as nothing is in the way.
+    pub fn play_soon(&mut self) {
+        if !self.playing {
+            self.quiet_ms = u64::MAX;
         }
     }
 
-    fn judge_suspects(&mut self, now: u64, loud: &HashSet<String>) -> Option<String> {
-        let silent_at = self.own_silent_at?;
-        let mut found = None;
-        for key in std::mem::take(&mut self.suspects) {
-            if !loud.contains(&key) {
-                let count = self.strikes.entry(key.clone()).or_insert(0);
-                *count += 1;
-                if *count >= ECHO_STRIKES {
-                    self.strikes.remove(&key);
-                    self.ignored.insert(key.clone());
-                    found = self.names.get(&key).cloned();
-                }
-            } else if now - silent_at > ECHO_STOP_MS {
-                self.strikes.remove(&key); // still sounding without us: real media
+    fn track_sounds(&mut self, now: u64, step: u64, snapshot: &Snapshot) {
+        let is_audible =
+            |name: &str| snapshot.apps.iter().any(|a| a.name == name && a.peak > AUDIBLE);
+        for level in &snapshot.apps {
+            if !self.apps.contains_key(&level.name) {
+                self.apps.insert(level.name.clone(), App::default());
+            }
+        }
+        for (name, app) in &mut self.apps {
+            if is_audible(name) {
+                app.audible_since.get_or_insert(now);
+                app.sound_ms = (app.sound_ms + step).min(LONG_SOUND_MAX_MS);
             } else {
-                self.suspects.push(key);
+                app.audible_since = None;
+                app.sound_ms = app.sound_ms.saturating_sub(step.div_ceil(3));
+            }
+            app.long_sound = app.sound_ms >= LONG_SOUND_MS || (app.long_sound && app.sound_ms > 0);
+        }
+        if snapshot.own_peak > AUDIBLE {
+            self.own_since.get_or_insert(now);
+            self.own_silent_since = None;
+        } else {
+            self.own_silent_since.get_or_insert(now);
+        }
+    }
+
+    fn reason_to_pause(&self, snapshot: &Snapshot, config: &Config) -> Option<Reason> {
+        if config.pause_for_microphone {
+            let mut users = snapshot.microphone_users.iter();
+            if let Some(app) = users.find(|app| !contains(&config.ignored_microphones, app)) {
+                return Some(Reason::Microphone(app.clone()));
             }
         }
-        found
+        if config.pause_for_full_screen
+            && let Some(app) = &snapshot.full_screen_app
+        {
+            return Some(Reason::FullScreen(app.clone()));
+        }
+        let sounding = self.apps.iter().filter(|(name, app)| is_media(name, app, config));
+        sounding.map(|(name, _)| name).min().map(|name| Reason::Sound(name.clone()))
+    }
+
+    fn mark_echo_suspects(&mut self, config: &Config) {
+        for (name, app) in &mut self.apps {
+            if is_media(name, app, config) {
+                app.echo_suspect = match (self.own_since, app.audible_since) {
+                    (Some(own), Some(app)) => own.abs_diff(app) <= ECHO_START_MS,
+                    _ => false,
+                };
+                if !app.echo_suspect {
+                    app.echo_strikes = 0;
+                }
+            }
+        }
+    }
+
+    fn find_echo(&mut self, now: u64) -> Option<String> {
+        let silent_since = self.own_silent_since?;
+        let mut echo = None;
+        for (name, app) in self.apps.iter_mut().filter(|(_, app)| app.echo_suspect) {
+            if app.audible_since.is_none() {
+                app.echo_suspect = false;
+                app.echo_strikes += 1;
+                if app.echo_strikes >= ECHO_STRIKES {
+                    app.echo_strikes = 0;
+                    echo = Some(name.clone());
+                }
+            } else if now - silent_since > ECHO_STOP_MS {
+                app.echo_suspect = false;
+                app.echo_strikes = 0;
+            }
+        }
+        echo
+    }
+}
+
+fn is_media(name: &str, app: &App, config: &Config) -> bool {
+    match config.rule(name) {
+        Rule::Pause => app.audible_since.is_some(),
+        Rule::IgnoreNotifications => app.long_sound,
+        Rule::Ignore => false,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::monitor::AppLevel;
 
-    const STEP: u64 = 200;
-
-    fn owned(names: &[&str]) -> Vec<String> {
-        names.iter().map(|s| s.to_string()).collect()
-    }
-
-    /// Runs the gate against a simulated PC. `other` gives the apps that make their own sound at
-    /// a time; `mirrors` are apps that capture audio and so show whatever is sounding.
-    struct Sim {
+    /// A pretend PC, where the `mirrors` are apps that capture audio and repeat whatever plays.
+    struct Pc {
         gate: Gate,
+        config: Config,
         now: u64,
         mirrors: Vec<&'static str>,
+        microphone: Vec<&'static str>,
+        full_screen: Option<&'static str>,
         switches: u32,
-        found: Vec<String>,
+        echoes: Vec<String>,
     }
 
-    impl Sim {
-        fn new(ignored: &[&str], mirrors: &[&'static str]) -> Self {
-            let mut gate = Gate::new(8000);
-            gate.set_rules(&owned(ignored), &[]);
-            Sim {
-                gate,
+    impl Pc {
+        fn new(mirrors: &[&'static str]) -> Self {
+            let mut config = Config::default();
+            config.set_rule("Discord", Rule::IgnoreNotifications);
+            Pc {
+                gate: Gate::default(),
+                config,
                 now: 0,
                 mirrors: mirrors.to_vec(),
+                microphone: vec![],
+                full_screen: None,
                 switches: 0,
-                found: vec![],
+                echoes: vec![],
             }
         }
 
-        fn run(&mut self, ms: u64, other: impl Fn(u64) -> Vec<(&'static str, f32)>) {
+        /// A PC where the music is already playing.
+        fn playing(mirrors: &[&'static str]) -> Self {
+            let mut pc = Pc::new(mirrors);
+            pc.silence(10_000);
+            assert!(pc.gate.playing);
+            pc.switches = 0;
+            pc
+        }
+
+        fn silence(&mut self, ms: u64) {
+            self.sound(ms, "", |_| false);
+        }
+
+        /// Runs for a while with `app` making sound whenever `sounds` says so.
+        fn sound(&mut self, ms: u64, app: &str, sounds: impl Fn(u64) -> bool) {
             let end = self.now + ms;
             while self.now < end {
-                let was = self.gate.playing();
-                let own = if was { 0.05 } else { 0.0 };
-                let mut apps = other(self.now);
-                let mix = apps.iter().map(|a| a.1).fold(own, f32::max);
-                apps.extend(self.mirrors.iter().map(|m| (*m, mix)));
-                let levels: Vec<AppLevel> =
-                    apps.iter().map(|(n, p)| AppLevel { name: n.to_string(), peak: *p }).collect();
-                self.found.extend(self.gate.update(self.now, &levels, own > 0.001));
-                self.switches += (self.gate.playing() != was) as u32;
-                self.now += STEP;
+                let was_playing = self.gate.playing;
+                let own_peak: f32 = if was_playing { 0.05 } else { 0.0 };
+                let peak = if sounds(self.now) { 0.2 } else { 0.0 };
+                let mut apps = vec![AppLevel { name: app.to_string(), peak }];
+                apps.extend(
+                    self.mirrors.iter().map(|mirror| AppLevel {
+                        name: mirror.to_string(),
+                        peak: own_peak.max(peak),
+                    }),
+                );
+                let snapshot = Snapshot {
+                    apps,
+                    own_peak,
+                    microphone_users: self.microphone.iter().map(|m| m.to_string()).collect(),
+                    full_screen_app: self.full_screen.map(String::from),
+                    ..Default::default()
+                };
+                if let Some(echo) = self.gate.update(self.now, &snapshot, &self.config) {
+                    self.config.set_rule(&echo, Rule::Ignore);
+                    self.echoes.push(echo);
+                }
+                self.switches += (self.gate.playing != was_playing) as u32;
+                self.now += 200;
             }
         }
     }
 
     #[test]
     fn plays_only_after_the_silence() {
-        let mut s = Sim::new(&[], &[]);
-        s.run(7800, |_| vec![]);
-        assert!(!s.gate.playing());
-        s.run(600, |_| vec![]);
-        assert!(s.gate.playing());
+        let mut pc = Pc::new(&[]);
+        pc.silence(7800);
+        assert!(!pc.gate.playing);
+        pc.silence(600);
+        assert!(pc.gate.playing);
     }
 
     #[test]
     fn pauses_for_media_and_returns() {
-        let mut s = Sim::new(&[], &[]);
-        s.run(10_000, |_| vec![]);
-        s.run(1000, |_| vec![("vivaldi", 0.2)]);
-        assert!(!s.gate.playing());
-        assert_eq!(s.gate.culprit(), Some("vivaldi"));
-        s.run(60_000, |_| vec![("vivaldi", 0.2)]);
-        assert!(!s.gate.playing());
-        s.run(9000, |_| vec![]);
-        assert!(s.gate.playing());
-        assert!(s.found.is_empty());
+        let mut pc = Pc::playing(&[]);
+        pc.sound(60_000, "vivaldi", |_| true);
+        assert_eq!(pc.gate.paused_by, Some(Reason::Sound("vivaldi".into())));
+        pc.silence(9000);
+        assert!(pc.gate.playing);
+        assert_eq!(pc.switches, 2);
+        assert!(pc.echoes.is_empty());
     }
 
     #[test]
-    fn a_short_notification_does_not_pause() {
-        let mut s = Sim::new(&[], &[]);
-        s.run(10_000, |_| vec![]);
-        s.run(400, |_| vec![("discord", 0.3)]);
-        s.run(5000, |_| vec![]);
-        assert!(s.gate.playing());
-        assert_eq!(s.switches, 1);
+    fn a_very_short_sound_does_not_pause() {
+        let mut pc = Pc::playing(&[]);
+        pc.sound(400, "vivaldi", |_| true);
+        pc.silence(5000);
+        assert_eq!(pc.switches, 0);
     }
 
     #[test]
     fn a_quiet_scene_does_not_bring_the_music_back() {
-        let mut s = Sim::new(&[], &[]);
-        s.run(120_000, |t| if t % 10_000 < 5000 { vec![("vlc", 0.1)] } else { vec![] });
-        assert_eq!(s.switches, 0);
+        let mut pc = Pc::new(&[]);
+        pc.sound(120_000, "vlc", |t| t % 10_000 < 5000);
+        assert_eq!(pc.switches, 0);
     }
 
     #[test]
-    fn listed_capture_apps_never_interrupt() {
-        let mut s = Sim::new(&["HasteClip", "FxSound"], &["hasteclip", "FxSound"]);
-        s.run(600_000, |_| vec![]);
-        assert!(s.gate.playing());
-        assert_eq!(s.switches, 1);
+    fn known_capture_apps_do_not_interrupt_but_media_does() {
+        let mut pc = Pc::playing(&["hasteclip", "FxSound"]);
+        pc.silence(600_000);
+        assert_eq!(pc.switches, 0);
+        pc.sound(5000, "vivaldi", |_| true);
+        assert_eq!(pc.gate.paused_by, Some(Reason::Sound("vivaldi".into())));
+        pc.silence(9000);
+        assert!(pc.gate.playing);
     }
 
     #[test]
-    fn media_still_pauses_with_capture_apps_open() {
-        let mut s = Sim::new(&["HasteClip"], &["hasteclip"]);
-        s.run(10_000, |_| vec![]);
-        s.run(5000, |_| vec![("vivaldi", 0.2)]);
-        assert!(!s.gate.playing());
-        assert_eq!(s.gate.culprit(), Some("vivaldi"));
-        s.run(9000, |_| vec![]);
-        assert!(s.gate.playing());
+    fn an_unknown_capture_app_is_found() {
+        let mut pc = Pc::new(&["NewRecorder"]);
+        pc.silence(300_000);
+        assert_eq!(pc.echoes, ["NewRecorder"]);
+        assert!(pc.gate.playing);
+        assert_eq!(pc.switches, 5); // play, pause, play, pause, and play for good
     }
 
     #[test]
-    fn an_unknown_capture_app_is_found_and_the_loop_ends() {
-        let mut s = Sim::new(&[], &["NewRecorder"]);
-        s.run(300_000, |_| vec![]);
-        assert_eq!(s.found, ["NewRecorder"]);
-        assert!(s.gate.playing());
-        assert_eq!(s.switches, 5); // play, pause, play, pause, play for good
-    }
-
-    #[test]
-    fn media_that_happens_to_start_with_us_is_not_an_echo() {
-        let mut s = Sim::new(&[], &[]);
+    fn media_that_starts_with_us_is_not_an_echo() {
+        let mut pc = Pc::new(&[]);
         for _ in 0..5 {
-            while !s.gate.playing() {
-                s.run(STEP, |_| vec![]);
+            while !pc.gate.playing {
+                pc.silence(200);
             }
-            s.run(30_000, |_| vec![("vivaldi", 0.2)]);
+            pc.sound(30_000, "vivaldi", |_| true);
         }
-        assert!(s.found.is_empty());
-        assert!(!s.gate.playing());
-    }
-
-    /// Discord with only its short sounds ignored, music already playing.
-    fn chat() -> Sim {
-        let mut s = Sim::new(&["HasteClip"], &["hasteclip"]);
-        s.gate.set_rules(&owned(&["HasteClip"]), &owned(&["Discord"]));
-        s.run(10_000, |_| vec![]);
-        assert!(s.gate.playing());
-        s
+        assert!(pc.echoes.is_empty());
+        assert!(!pc.gate.playing);
     }
 
     #[test]
-    fn chat_notifications_do_not_pause() {
-        let mut s = chat();
-        // A two-second sound every 20 s, for ten minutes.
-        s.run(600_000, |t| if t % 20_000 < 2000 { vec![("discord", 0.3)] } else { vec![] });
-        assert_eq!(s.switches, 1);
+    fn ignored_notifications_do_not_pause() {
+        let mut pc = Pc::playing(&["hasteclip"]);
+        pc.sound(600_000, "Discord", |t| t % 20_000 < 2000);
+        assert_eq!(pc.switches, 0);
     }
 
     #[test]
-    fn a_call_pauses_and_its_silences_do_not_bring_the_music_back() {
-        let mut s = chat();
-        // Speech: 3 s talking, 5 s silent.
-        s.run(300_000, |t| if t % 8000 < 3000 { vec![("discord", 0.2)] } else { vec![] });
-        assert!(!s.gate.playing());
-        assert_eq!(s.gate.culprit(), Some("discord"));
-        assert_eq!(s.switches, 2);
-        s.run(28_000, |_| vec![]);
-        assert!(s.gate.playing());
+    fn ignored_notifications_do_not_delay_the_return() {
+        let mut pc = Pc::playing(&[]);
+        pc.sound(5000, "vivaldi", |_| true);
+        pc.sound(9000, "Discord", |t| t % 4000 < 1000);
+        assert!(pc.gate.playing);
     }
 
     #[test]
-    fn a_notification_does_not_delay_the_return() {
-        let mut s = chat();
-        s.run(5000, |_| vec![("vivaldi", 0.2)]);
-        s.run(9000, |t| if t % 4000 < 1000 { vec![("discord", 0.3)] } else { vec![] });
-        assert!(s.gate.playing());
+    fn speech_pauses_even_with_notifications_ignored() {
+        let mut pc = Pc::playing(&["hasteclip"]);
+        pc.sound(300_000, "Discord", |t| t % 8000 < 3000);
+        assert_eq!(pc.gate.paused_by, Some(Reason::Sound("Discord".into())));
+        assert_eq!(pc.switches, 1);
+        pc.silence(28_000);
+        assert!(pc.gate.playing);
     }
 
     #[test]
-    fn reset_can_resume_at_once_but_not_over_media() {
-        let mut s = Sim::new(&[], &[]);
-        s.gate.reset(true);
-        s.run(1000, |_| vec![("vlc", 0.2)]);
-        assert!(!s.gate.playing());
-        s.gate.reset(true);
-        s.run(400, |_| vec![]);
-        assert!(s.gate.playing());
+    fn a_silent_call_keeps_the_music_paused() {
+        let mut pc = Pc::playing(&[]);
+        pc.microphone = vec!["HasteClip", "Discord"];
+        pc.silence(600_000);
+        assert_eq!(pc.gate.paused_by, Some(Reason::Microphone("Discord".into())));
+        assert_eq!(pc.switches, 1);
+        pc.microphone = vec!["HasteClip"];
+        pc.silence(9000);
+        assert!(pc.gate.playing);
+    }
+
+    #[test]
+    fn microphone_detection_can_be_ignored_or_turned_off() {
+        let mut pc = Pc::playing(&[]);
+        pc.microphone = vec!["discord"];
+        pc.config.toggle_microphone("Discord");
+        pc.silence(60_000);
+        pc.config.toggle_microphone("Discord");
+        pc.config.pause_for_microphone = false;
+        pc.silence(60_000);
+        assert_eq!(pc.switches, 0);
+    }
+
+    #[test]
+    fn full_screen_pauses_unless_brief_or_turned_off() {
+        let mut pc = Pc::playing(&[]);
+        pc.full_screen = Some("game");
+        pc.silence(1000);
+        pc.full_screen = None;
+        pc.silence(1000);
+        assert_eq!(pc.switches, 0);
+        pc.full_screen = Some("game");
+        pc.silence(60_000);
+        assert_eq!(pc.gate.paused_by, Some(Reason::FullScreen("game".into())));
+        pc.config.pause_for_full_screen = false;
+        pc.silence(9000);
+        assert!(pc.gate.playing);
+    }
+
+    #[test]
+    fn play_soon_waits_for_media_to_end() {
+        let mut pc = Pc::new(&[]);
+        pc.gate.play_soon();
+        pc.sound(1000, "vlc", |_| true);
+        assert!(!pc.gate.playing);
+        pc.gate.play_soon();
+        pc.silence(400);
+        assert!(pc.gate.playing);
     }
 }

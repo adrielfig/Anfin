@@ -1,25 +1,25 @@
-//! Plays one file at a time through the Windows media engine.
+//! Plays one song at a time through the media engine of Windows.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 use windows::core::{BSTR, HSTRING, Interface, Result, implement};
 
-/// Engine events arrive on other threads; this hands them to the window.
+/// Engine events arrive on other threads, so they are posted to the window.
 #[implement(IMFMediaEngineNotify)]
-struct Forward {
+struct Notify {
     window: isize,
     message: u32,
-    generation: isize,
+    engine_id: isize,
 }
 
-impl IMFMediaEngineNotify_Impl for Forward_Impl {
+impl IMFMediaEngineNotify_Impl for Notify_Impl {
     fn EventNotify(&self, event: u32, _: usize, _: u32) -> Result<()> {
         let window = HWND(self.window as *mut _);
         unsafe {
-            PostMessageW(Some(window), self.message, WPARAM(event as usize), LPARAM(self.generation))
+            PostMessageW(Some(window), self.message, WPARAM(event as usize), LPARAM(self.engine_id))
         }
     }
 }
@@ -34,44 +34,71 @@ pub struct Player {
     window: isize,
     message: u32,
     factory: IMFMediaEngineClassFactory,
+    /// None while the song is put away to save memory.
     engine: Option<IMFMediaEngine>,
-    generation: isize,
-    seek: Option<f64>,
-    /// Where to go on from, while the song is put away to free memory.
-    asleep: Option<f64>,
-    pub song: Option<PathBuf>,
+    engine_id: isize,
+    song: Option<PathBuf>,
+    start_at: Option<f64>,
 }
 
 impl Player {
-    /// `message` is posted to `window` for each engine event; pass it on to [`Player::event`].
+    /// Posts `message` to `window` for each engine event, to be passed on to [`Player::event`].
     pub fn new(window: HWND, message: u32) -> Result<Self> {
         unsafe {
             MFStartup(MF_VERSION, MFSTARTUP_FULL)?;
-            let factory =
-                CoCreateInstance(&CLSID_MFMediaEngineClassFactory, None, CLSCTX_INPROC_SERVER)?;
             Ok(Player {
                 window: window.0 as isize,
                 message,
-                factory,
+                factory: CoCreateInstance(
+                    &CLSID_MFMediaEngineClassFactory,
+                    None,
+                    CLSCTX_INPROC_SERVER,
+                )?,
                 engine: None,
-                generation: 0,
-                seek: None,
-                asleep: None,
+                engine_id: 0,
                 song: None,
+                start_at: None,
             })
         }
     }
 
-    /// Opens a song, paused, `at` seconds in.
-    pub fn load(&mut self, song: &Path, volume: f64, at: f64) -> Result<()> {
-        self.unload();
-        self.generation += 1;
-        let notify: IMFMediaEngineNotify = Forward {
-            window: self.window,
-            message: self.message,
-            generation: self.generation,
+    pub fn song(&self) -> Option<&PathBuf> {
+        self.song.as_ref()
+    }
+
+    pub fn set_song(&mut self, song: Option<PathBuf>, start_at: f64) {
+        self.put_away();
+        self.song = song;
+        self.start_at = Some(start_at);
+    }
+
+    /// Frees the decoder and the audio output. The next `play` goes on from the same point.
+    pub fn put_away(&mut self) {
+        self.start_at = Some(self.position());
+        if let Some(engine) = self.engine.take() {
+            let _ = unsafe { engine.Shutdown() };
         }
-        .into();
+    }
+
+    pub fn is_open(&self) -> bool {
+        self.engine.is_some()
+    }
+
+    pub fn play(&mut self, volume: f64) -> Result<()> {
+        if self.engine.is_none() {
+            self.engine = Some(self.open(volume)?);
+        }
+        match &self.engine {
+            Some(engine) => unsafe { engine.Play() },
+            None => Ok(()),
+        }
+    }
+
+    fn open(&mut self, volume: f64) -> Result<IMFMediaEngine> {
+        let song = self.song.clone().unwrap_or_default();
+        self.engine_id += 1;
+        let notify: IMFMediaEngineNotify =
+            Notify { window: self.window, message: self.message, engine_id: self.engine_id }.into();
         unsafe {
             // Opened as a stream, because names with "#" or "%" are misread as addresses.
             let stream = MFCreateFile(
@@ -87,77 +114,43 @@ impl Player {
             let engine =
                 self.factory.CreateInstance(MF_MEDIA_ENGINE_AUDIOONLY.0 as u32, &attributes)?;
             engine.SetVolume(volume)?;
-            // Only the extension matters here: it tells the format.
+            // The engine learns the format from the extension of this name.
             let extension = song.extension().unwrap_or_default().to_string_lossy();
             engine
                 .cast::<IMFMediaEngineEx>()?
                 .SetSourceFromByteStream(&stream, &BSTR::from(format!("song.{extension}")))?;
-            self.engine = Some(engine);
-        }
-        self.seek = (at > 0.0).then_some(at);
-        self.song = Some(song.to_path_buf());
-        Ok(())
-    }
-
-    pub fn unload(&mut self) {
-        if let Some(engine) = self.engine.take() {
-            let _ = unsafe { engine.Shutdown() };
-        }
-        self.song = None;
-        self.asleep = None;
-    }
-
-    /// Frees the decoder and the audio output, keeping the place in the song.
-    pub fn sleep(&mut self) {
-        if let Some(engine) = self.engine.take() {
-            self.asleep = Some(unsafe { engine.GetCurrentTime() });
-            let _ = unsafe { engine.Shutdown() };
-        }
-    }
-
-    /// Makes the song ready again after [`Player::sleep`]. Does nothing if it is awake.
-    pub fn wake(&mut self, volume: f64) -> Result<()> {
-        match (self.asleep, self.song.clone()) {
-            (Some(at), Some(song)) => self.load(&song, volume, at),
-            _ => Ok(()),
-        }
-    }
-
-    pub fn awake(&self) -> bool {
-        self.engine.is_some()
-    }
-
-    pub fn play(&self) {
-        if let Some(e) = &self.engine {
-            let _ = unsafe { e.Play() };
+            Ok(engine)
         }
     }
 
     pub fn pause(&self) {
-        if let Some(e) = &self.engine {
-            let _ = unsafe { e.Pause() };
+        if let Some(engine) = &self.engine {
+            let _ = unsafe { engine.Pause() };
         }
     }
 
     pub fn set_volume(&self, volume: f64) {
-        if let Some(e) = &self.engine {
-            let _ = unsafe { e.SetVolume(volume.clamp(0.0, 1.0)) };
+        if let Some(engine) = &self.engine {
+            let _ = unsafe { engine.SetVolume(volume.clamp(0.0, 1.0)) };
         }
     }
 
+    /// Seconds into the song.
     pub fn position(&self) -> f64 {
-        self.engine.as_ref().map_or(0.0, |e| unsafe { e.GetCurrentTime() })
+        match (self.start_at, &self.engine) {
+            (Some(at), _) => at,
+            (None, Some(engine)) => unsafe { engine.GetCurrentTime() },
+            (None, None) => 0.0,
+        }
     }
 
-    /// Reads a posted event. None if it needs nothing or comes from a song already gone.
+    /// Reads an engine event posted to the window, unless it comes from an earlier song.
     pub fn event(&mut self, wparam: WPARAM, lparam: LPARAM) -> Option<Event> {
-        if lparam.0 != self.generation || self.engine.is_none() {
-            return None;
-        }
+        let engine = self.engine.as_ref().filter(|_| lparam.0 == self.engine_id)?;
         match MF_MEDIA_ENGINE_EVENT(wparam.0 as i32) {
             MF_MEDIA_ENGINE_EVENT_LOADEDMETADATA => {
-                if let (Some(at), Some(e)) = (self.seek.take(), &self.engine) {
-                    let _ = unsafe { e.SetCurrentTime(at) };
+                if let Some(at) = self.start_at.take().filter(|at| *at > 0.0) {
+                    let _ = unsafe { engine.SetCurrentTime(at) };
                 }
                 None
             }
@@ -171,6 +164,6 @@ impl Player {
 
 impl Drop for Player {
     fn drop(&mut self) {
-        self.unload();
+        self.put_away();
     }
 }

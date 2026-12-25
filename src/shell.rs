@@ -1,7 +1,7 @@
-//! Tray icon, menus, folder picker and the "start with Windows" setting.
+//! The tray icon, the folder window and starting with Windows.
 
 use std::path::{Path, PathBuf};
-use windows::Win32::Foundation::{ERROR_SUCCESS, HWND, POINT};
+use windows::Win32::Foundation::{ERROR_SUCCESS, HWND};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::System::Registry::*;
 use windows::Win32::UI::Shell::*;
@@ -40,10 +40,13 @@ impl Tray {
     }
 
     pub fn show(&mut self, playing: bool, tip: &str) {
+        let shown = self.data;
         self.data.hIcon = self.icons[playing as usize];
         fill(&mut self.data.szTip, tip);
-        unsafe {
-            let _ = Shell_NotifyIconW(NIM_MODIFY, &self.data);
+        if self.data.hIcon != shown.hIcon || self.data.szTip != shown.szTip {
+            unsafe {
+                let _ = Shell_NotifyIconW(NIM_MODIFY, &self.data);
+            }
         }
     }
 
@@ -85,7 +88,8 @@ fn moon(size: i32, [r, g, b]: [u8; 3]) -> Result<HICON> {
         for x in 0..size {
             let mut hits = 0;
             for s in 0..SUB * SUB {
-                let at = |p: i32, sub: i32| (p as f32 + (sub as f32 + 0.5) / SUB as f32) / size as f32;
+                let at =
+                    |p: i32, sub: i32| (p as f32 + (sub as f32 + 0.5) / SUB as f32) / size as f32;
                 let (u, v) = (at(x, s % SUB), at(y, s / SUB));
                 let inside = |cx: f32, cy: f32, r: f32| (u - cx).hypot(v - cy) < r;
                 hits += (inside(0.47, 0.5, 0.46) && !inside(0.68, 0.38, 0.38)) as i32;
@@ -97,58 +101,13 @@ fn moon(size: i32, [r, g, b]: [u8; 3]) -> Result<HICON> {
     unsafe { CreateIcon(None, size, size, 1, 32, mask.as_ptr(), pixels.as_ptr()) }
 }
 
-/// A popup menu under construction. Submenus are destroyed with the menu that holds them.
-pub struct Menu(HMENU);
-
-impl Menu {
-    pub fn new() -> Result<Self> {
-        Ok(Menu(unsafe { CreatePopupMenu()? }))
-    }
-
-    pub fn item(&self, id: usize, text: &str, checked: bool) {
-        self.append(if checked { MF_CHECKED } else { MF_STRING }, id, text);
-    }
-
-    pub fn label(&self, text: &str) {
-        self.append(MF_GRAYED, 0, text);
-    }
-
-    pub fn separator(&self) {
-        let _ = unsafe { AppendMenuW(self.0, MF_SEPARATOR, 0, PCWSTR::null()) };
-    }
-
-    pub fn submenu(&self, text: &str, menu: Menu) {
-        self.append(MF_POPUP, menu.0.0 as usize, text);
-    }
-
-    fn append(&self, flags: MENU_ITEM_FLAGS, id: usize, text: &str) {
-        let text = HSTRING::from(text.replace('&', "&&"));
-        let _ = unsafe { AppendMenuW(self.0, flags, id, &text) };
-    }
-
-    /// Shows the menu at the pointer and returns the chosen id, or 0. Runs its own message loop,
-    /// so nothing the window procedure needs may be locked meanwhile.
-    pub fn choose(self, window: HWND) -> usize {
-        unsafe {
-            let mut at = POINT::default();
-            let _ = GetCursorPos(&mut at);
-            // Without these two calls the menu does not close on a click elsewhere.
-            let _ = SetForegroundWindow(window);
-            let flags = TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON;
-            let id = TrackPopupMenu(self.0, flags, at.x, at.y, None, window, None);
-            let _ = PostMessageW(Some(window), WM_NULL, Default::default(), Default::default());
-            let _ = DestroyMenu(self.0);
-            id.0 as usize
-        }
-    }
-}
-
-/// Asks for a folder. Runs its own message loop, like [`Menu::choose`].
 pub fn pick_folder(window: HWND, current: &Path, title: &str) -> Option<PathBuf> {
     unsafe {
         let dialog: IFileOpenDialog =
             CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
-        dialog.SetOptions(dialog.GetOptions().ok()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM).ok()?;
+        dialog
+            .SetOptions(dialog.GetOptions().ok()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)
+            .ok()?;
         let _ = dialog.SetTitle(&HSTRING::from(title));
         if let Ok(item) = SHCreateItemFromParsingName::<_, _, IShellItem>(
             &HSTRING::from(current.as_os_str()),
@@ -187,7 +146,9 @@ pub fn set_start_with_windows(on: bool) -> bool {
         if !on {
             return RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME) == ERROR_SUCCESS;
         }
-        let Ok(exe) = std::env::current_exe() else { return false };
+        let Ok(exe) = std::env::current_exe() else {
+            return false;
+        };
         let value: Vec<u16> = format!("\"{}\"\0", exe.display()).encode_utf16().collect();
         let bytes = (value.len() * 2) as u32;
         let data = Some(value.as_ptr() as *const _);

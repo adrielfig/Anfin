@@ -20,8 +20,9 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 
 ## Recursos
 
-- **Só toca no silêncio.** Abra um vídeo, um jogo ou uma chamada e a música some aos poucos. Depois de alguns segundos de silêncio, ela volta suavemente, do mesmo ponto.
+- **Só toca no silêncio.** Abra um vídeo, um jogo ou uma chamada e a música some aos poucos. Depois de alguns segundos de silêncio, ela volta suavemente, do mesmo ponto, mesmo depois de reiniciar.
 - **Regras para cada aplicativo.** Deixe um aplicativo pausar a música, ignore só as notificações dele ou ignore-o por completo. Com as notificações do Discord ignoradas, um aviso não para a música, mas uma chamada para.
+- **Respeita chamadas e tela cheia.** A música continua pausada enquanto um aplicativo usa o microfone, para não voltar em um momento de silêncio da chamada, e enquanto um jogo ou filme ocupa a tela. As duas opções podem ser desligadas, e dá para ignorar o microfone de qualquer aplicativo.
 - **Funciona com aplicativos que captam áudio.** Gravadores de replay e equalizadores repetem o som do PC, e isso faz players parecidos pararem e voltarem sem fim. O Anfin os reconhece e ignora.
 - **Sua própria música.** Escolha qualquer pasta, com as subpastas: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
 - **Leve.** Um único programa pequeno, sem instalador e sem precisar de outros softwares. Ele descansa enquanto está pausado.
@@ -43,6 +44,8 @@ Feito para Windows de 64 bits e testado no Windows 10. O programa não é assina
 | Volume | 50% |
 | Ordem aleatória | Ligada |
 | Voltar após silêncio de | 8 segundos |
+| Pausar enquanto um aplicativo usa o microfone | Ligado, exceto HasteClip e OBS Studio |
+| Pausar em tela cheia | Ligado |
 | Idioma | Igual ao Windows |
 | Aplicativos ignorados | AutumnDeck, FxSound, HasteClip, OBS Studio |
 | Iniciar com o Windows | Desligado |
@@ -53,11 +56,11 @@ As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anf
 
 | Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
 | --- | ---: | ---: | ---: | ---: |
-| Tocando | 1,32% | 0,33% | 8,2 MB | 23,0 MB |
-| Ocioso: outro aplicativo tocando | 0,17% | 0,04% | 5,1 MB | 21,1 MB |
-| Ocioso: pausado por você | 0,13% | 0,03% | 5,1 MB | 21,1 MB |
+| Tocando | 1,52% | 0,38% | 7,5 MB | 22,3 MB |
+| Ocioso: outro aplicativo tocando | 0,29% | 0,07% | 4,9 MB | 20,8 MB |
+| Ocioso: pausado por você | 0,23% | 0,06% | 4,9 MB | 20,8 MB |
 
-Versão 1.0.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
+Versão 1.1.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"
