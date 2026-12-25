@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- **32-bit Windows and Windows on ARM:** each now has a program of its own, `Anfin-x86.exe` and `Anfin-arm64.exe`. `Anfin.exe` is still the one for most PCs.
+
 ## 1.5.0
 
 - **Audio output:** choose where the music plays. By default it follows Windows, as before. If the chosen output is disconnected, the music goes to the output of Windows until it comes back.

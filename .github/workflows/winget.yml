@@ -24,7 +24,7 @@ jobs:
         run: |
           if (-not $env:WINGET_CREATE_GITHUB_TOKEN) { throw "The WINGET_TOKEN secret is missing." }
           $version = $env:TAG.TrimStart("v")
-          $url = "https://github.com/adrielfig/Anfin/releases/download/$env:TAG/Anfin.exe"
+          $url = "https://github.com/adrielfig/Anfin/releases/download/$env:TAG/Anfin"
           Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
-          .\wingetcreate.exe update adrielfig.Anfin --version $version --urls "$url|x64" --submit --no-open
+          .\wingetcreate.exe update adrielfig.Anfin --version $version --urls "$url.exe|x64" "$url-x86.exe|x86" "$url-arm64.exe|arm64" --submit --no-open
           exit $LASTEXITCODE

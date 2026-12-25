@@ -7,7 +7,7 @@
 Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, sobald etwas anderes läuft.
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <b>Deutsch</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
@@ -37,7 +37,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 2. Öffne sie. Im Infobereich neben der Uhr erscheint ein Mond: golden beim Spielen, grau in Ruhe.
 3. Klicke mit der rechten Maustaste auf den Mond und wähle **Ordner → Ordner hinzufügen…**. Ein Doppelklick pausiert oder setzt fort.
 
-Für 64-Bit-Windows, getestet unter Windows 10. Das Programm ist nicht signiert, daher zeigt Windows beim ersten Start eventuell eine Warnung.
+`Anfin.exe` ist für die meisten PCs mit 64-Bit-Windows. Für 32-Bit-Windows gibt es `Anfin-x86.exe` und für Windows auf ARM `Anfin-arm64.exe`. Getestet unter Windows 10. Das Programm ist nicht signiert, daher zeigt Windows beim ersten Start eventuell eine Warnung.
 
 ## Standardeinstellungen
 
@@ -63,11 +63,11 @@ Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit 
 
 | Zustand | CPU (ein Kern) | CPU (ganzer PC) | Privater Speicher | Arbeitssatz |
 | --- | ---: | ---: | ---: | ---: |
-| Wiedergabe | 1,52% | 0,38% | 8,3 MB | 22,8 MB |
-| Leerlauf: eine andere App spielt | 0,30% | 0,08% | 4,8 MB | 20,4 MB |
-| Leerlauf: von dir pausiert | 0,24% | 0,06% | 4,7 MB | 20,3 MB |
+| Wiedergabe | 1,44% | 0,36% | 9,0 MB | 23,2 MB |
+| Leerlauf: eine andere App spielt | 0,36% | 0,09% | 5,1 MB | 20,4 MB |
+| Leerlauf: von dir pausiert | 0,23% | 0,06% | 5,1 MB | 20,4 MB |
 
-Version 1.5.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
+Version 1.6.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. So misst du selbst mit PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

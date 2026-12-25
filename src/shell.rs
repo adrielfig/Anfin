@@ -25,10 +25,10 @@ impl Tray {
             uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP,
             uCallbackMessage: message,
             hIcon: icons[0],
+            szTip: fixed("Anfin"),
             ..Default::default()
         };
-        let mut tray = Tray { data, icons };
-        fill(&mut tray.data.szTip, "Anfin");
+        let tray = Tray { data, icons };
         tray.add();
         Ok(tray)
     }
@@ -41,10 +41,12 @@ impl Tray {
     }
 
     pub fn show(&mut self, playing: bool, tip: &str) {
-        let shown = self.data;
-        self.data.hIcon = self.icons[playing as usize];
-        fill(&mut self.data.szTip, tip);
-        if self.data.hIcon != shown.hIcon || self.data.szTip != shown.szTip {
+        let icon = self.icons[playing as usize];
+        let tip = fixed(tip);
+        // The braces copy the fields, which cannot be borrowed in 32-bit builds.
+        if { self.data.hIcon } != icon || { self.data.szTip } != tip {
+            self.data.hIcon = icon;
+            self.data.szTip = tip;
             unsafe {
                 let _ = Shell_NotifyIconW(NIM_MODIFY, &self.data);
             }
@@ -53,10 +55,10 @@ impl Tray {
 
     pub fn balloon(&self, text: &str) {
         let mut data = self.data;
-        data.uFlags |= NIF_INFO;
+        data.uFlags = NIF_INFO;
         data.dwInfoFlags = NIIF_INFO | NIIF_NOSOUND;
-        fill(&mut data.szInfoTitle, "Anfin");
-        fill(&mut data.szInfo, text);
+        data.szInfoTitle = fixed("Anfin");
+        data.szInfo = fixed(text);
         unsafe {
             let _ = Shell_NotifyIconW(NIM_MODIFY, &data);
         }
@@ -69,9 +71,9 @@ impl Tray {
     }
 }
 
-/// Copies text into a fixed field, cut to fit without splitting a character.
-fn fill<const N: usize>(field: &mut [u16; N], text: &str) {
-    *field = [0; N];
+/// Text for a field of fixed size, cut to fit without splitting a character.
+fn fixed<const N: usize>(text: &str) -> [u16; N] {
+    let mut field = [0; N];
     let mut at = 0;
     for c in text.chars() {
         if at + c.len_utf16() >= N {
@@ -79,6 +81,7 @@ fn fill<const N: usize>(field: &mut [u16; N], text: &str) {
         }
         at += c.encode_utf16(&mut field[at..]).len();
     }
+    field
 }
 
 /// A crescent moon in one color, smoothed at the edges.

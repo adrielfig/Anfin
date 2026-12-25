@@ -7,7 +7,7 @@
 Música de fundo que toca quando nada mais está fazendo som e dá lugar quando algo começa.
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Português (Brasil)</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
@@ -37,7 +37,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 2. Abra-o. Uma lua aparece na bandeja do sistema, perto do relógio: dourada tocando, cinza em descanso.
 3. Clique na lua com o botão direito e use **Pastas → Adicionar pasta…**. Com dois cliques, você pausa ou continua.
 
-Feito para Windows de 64 bits e testado no Windows 10. O programa não é assinado, então o Windows pode mostrar um aviso na primeira vez.
+O `Anfin.exe` é para a maioria dos PCs, com Windows de 64 bits. Para Windows de 32 bits, use o `Anfin-x86.exe` e, para Windows em ARM, o `Anfin-arm64.exe`. Testado no Windows 10. O programa não é assinado, então o Windows pode mostrar um aviso na primeira vez.
 
 ## Configurações padrão
 
@@ -63,11 +63,11 @@ As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anf
 
 | Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
 | --- | ---: | ---: | ---: | ---: |
-| Tocando | 1,52% | 0,38% | 8,3 MB | 22,8 MB |
-| Ocioso: outro aplicativo tocando | 0,30% | 0,08% | 4,8 MB | 20,4 MB |
-| Ocioso: pausado por você | 0,24% | 0,06% | 4,7 MB | 20,3 MB |
+| Tocando | 1,44% | 0,36% | 9,0 MB | 23,2 MB |
+| Ocioso: outro aplicativo tocando | 0,36% | 0,09% | 5,1 MB | 20,4 MB |
+| Ocioso: pausado por você | 0,23% | 0,06% | 5,1 MB | 20,4 MB |
 
-Versão 1.5.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
+Versão 1.6.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Para medir no seu, use o PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

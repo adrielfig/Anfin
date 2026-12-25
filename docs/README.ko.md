@@ -7,7 +7,7 @@
 다른 소리가 없을 때 재생되고, 다른 소리가 나면 자리를 비켜 주는 배경 음악 플레이어입니다.
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b>
@@ -37,7 +37,7 @@
 2. 실행하면 시계 옆 시스템 트레이에 달이 나타납니다. 재생 중에는 금색, 쉬는 중에는 회색입니다.
 3. 달을 마우스 오른쪽 버튼으로 클릭하고 **폴더 → 폴더 추가…** 를 고르세요. 두 번 클릭하면 일시정지하거나 계속 재생합니다.
 
-64비트 Windows용이며 Windows 10에서 테스트했습니다. 서명되지 않은 프로그램이라 처음 실행할 때 Windows 경고가 나타날 수 있습니다.
+`Anfin.exe`는 64비트 Windows를 쓰는 대부분의 PC용입니다. 32비트 Windows에서는 `Anfin-x86.exe`, ARM용 Windows에서는 `Anfin-arm64.exe`를 사용하세요. Windows 10에서 테스트했습니다. 서명되지 않은 프로그램이라 처음 실행할 때 Windows 경고가 나타날 수 있습니다.
 
 ## 기본 설정
 
@@ -63,11 +63,11 @@
 
 | 상태 | CPU(코어 1개) | CPU(PC 전체) | 전용 메모리 | 작업 집합 |
 | --- | ---: | ---: | ---: | ---: |
-| 재생 중 | 1.52% | 0.38% | 8.3 MB | 22.8 MB |
-| 유휴: 다른 앱이 재생 중 | 0.30% | 0.08% | 4.8 MB | 20.4 MB |
-| 유휴: 직접 일시정지 | 0.24% | 0.06% | 4.7 MB | 20.3 MB |
+| 재생 중 | 1.44% | 0.36% | 9.0 MB | 23.2 MB |
+| 유휴: 다른 앱이 재생 중 | 0.36% | 0.09% | 5.1 MB | 20.4 MB |
+| 유휴: 직접 일시정지 | 0.23% | 0.06% | 5.1 MB | 20.4 MB |
 
-버전 1.5.0을 Intel Core i5-2400, Windows 10에서 상태마다 12초 동안 측정했습니다. 재생 중 CPU 사용량의 대부분은 Windows 자체 오디오 엔진의 몫입니다. 결과는 PC와 음악에 따라 다릅니다. 직접 측정하려면 PowerShell 7을 사용하세요.
+버전 1.6.0을 Intel Core i5-2400, Windows 10에서 상태마다 12초 동안 측정했습니다. 재생 중 CPU 사용량의 대부분은 Windows 자체 오디오 엔진의 몫입니다. 결과는 PC와 음악에 따라 다릅니다. 직접 측정하려면 PowerShell 7을 사용하세요.
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

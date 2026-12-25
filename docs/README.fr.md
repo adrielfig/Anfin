@@ -7,7 +7,7 @@
 Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'efface dès que quelque chose démarre.
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Français</b> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
@@ -37,7 +37,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 2. Ouvrez-le. Une lune apparaît dans la zone de notification, près de l'horloge : dorée pendant la lecture, grise au repos.
 3. Faites un clic droit sur la lune et choisissez **Dossiers → Ajouter un dossier…**. Un double-clic met en pause ou reprend.
 
-Conçu pour Windows 64 bits et testé sous Windows 10. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
+`Anfin.exe` convient à la plupart des PC, avec Windows 64 bits. Pour Windows 32 bits, prenez `Anfin-x86.exe` et pour Windows sur ARM, `Anfin-arm64.exe`. Testé sous Windows 10. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
 
 ## Réglages par défaut
 
@@ -63,11 +63,11 @@ Les réglages sont conservés dans `anfin.ini`, à côté du programme. Pour ret
 
 | État | CPU (un cœur) | CPU (tout le PC) | Mémoire privée | Plage de travail |
 | --- | ---: | ---: | ---: | ---: |
-| Lecture | 1,52% | 0,38% | 8,3 MB | 22,8 MB |
-| Au repos : une autre application joue | 0,30% | 0,08% | 4,8 MB | 20,4 MB |
-| Au repos : en pause par vous | 0,24% | 0,06% | 4,7 MB | 20,3 MB |
+| Lecture | 1,44% | 0,36% | 9,0 MB | 23,2 MB |
+| Au repos : une autre application joue | 0,36% | 0,09% | 5,1 MB | 20,4 MB |
+| Au repos : en pause par vous | 0,23% | 0,06% | 5,1 MB | 20,4 MB |
 
-Version 1.5.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Pour mesurer chez vous, utilisez PowerShell 7 :
+Version 1.6.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Pour mesurer chez vous, utilisez PowerShell 7 :
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

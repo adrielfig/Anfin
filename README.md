@@ -7,7 +7,7 @@
 Background music that plays when nothing else is making sound, and steps aside when something does.
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](LICENSE)
 
 <b>English</b> · <a href="docs/README.de.md">Deutsch</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.pt-BR.md">Português (Brasil)</a> · <a href="docs/README.zh-CN.md">简体中文</a> · <a href="docs/README.ja.md">日本語</a> · <a href="docs/README.ko.md">한국어</a>
@@ -37,7 +37,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 2. Open it. A moon appears in the system tray, next to the clock: golden while playing, gray while resting.
 3. Right-click the moon and pick **Folders → Add folder…**. Double-click it to pause or resume.
 
-Made for 64-bit Windows and tested on Windows 10. The program is not signed, so Windows may show a warning the first time.
+`Anfin.exe` is for most PCs, with 64-bit Windows. For 32-bit Windows, use `Anfin-x86.exe`, and for Windows on ARM, `Anfin-arm64.exe`. Tested on Windows 10. The program is not signed, so Windows may show a warning the first time.
 
 ## Default settings
 
@@ -63,11 +63,11 @@ Settings are kept in `anfin.ini`, beside the program. To remove Anfin, turn off 
 
 | State | CPU (one core) | CPU (whole PC) | Private memory | Working set |
 | --- | ---: | ---: | ---: | ---: |
-| Playing | 1.52% | 0.38% | 8.3 MB | 22.8 MB |
-| Idle: another app is playing | 0.30% | 0.08% | 4.8 MB | 20.4 MB |
-| Idle: paused by you | 0.24% | 0.06% | 4.7 MB | 20.3 MB |
+| Playing | 1.44% | 0.36% | 9.0 MB | 23.2 MB |
+| Idle: another app is playing | 0.36% | 0.09% | 5.1 MB | 20.4 MB |
+| Idle: paused by you | 0.23% | 0.06% | 5.1 MB | 20.4 MB |
 
-Version 1.5.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
+Version 1.6.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. To measure yours, use PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

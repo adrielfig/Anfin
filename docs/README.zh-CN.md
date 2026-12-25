@@ -7,7 +7,7 @@
 没有其他声音时自动播放的背景音乐；一有别的声音，它就让位。
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
@@ -37,7 +37,7 @@
 2. 打开它。时钟旁的系统托盘中会出现一个月亮：播放时为金色，休息时为灰色。
 3. 右键点击月亮，选择**文件夹 → 添加文件夹…**。双击可暂停或继续。
 
-适用于 64 位 Windows，已在 Windows 10 上测试。程序没有数字签名，首次打开时 Windows 可能会显示警告。
+`Anfin.exe` 适用于大多数使用 64 位 Windows 的电脑。32 位 Windows 请使用 `Anfin-x86.exe`，ARM 版 Windows 请使用 `Anfin-arm64.exe`。已在 Windows 10 上测试。程序没有数字签名，首次打开时 Windows 可能会显示警告。
 
 ## 默认设置
 
@@ -63,11 +63,11 @@
 
 | 状态 | CPU（单核） | CPU（整机） | 专用内存 | 工作集 |
 | --- | ---: | ---: | ---: | ---: |
-| 播放中 | 1.52% | 0.38% | 8.3 MB | 22.8 MB |
-| 空闲：其他应用正在播放 | 0.30% | 0.08% | 4.8 MB | 20.4 MB |
-| 空闲：由你暂停 | 0.24% | 0.06% | 4.7 MB | 20.3 MB |
+| 播放中 | 1.44% | 0.36% | 9.0 MB | 23.2 MB |
+| 空闲：其他应用正在播放 | 0.36% | 0.09% | 5.1 MB | 20.4 MB |
+| 空闲：由你暂停 | 0.23% | 0.06% | 5.1 MB | 20.4 MB |
 
-版本 1.5.0，在 Intel Core i5-2400、Windows 10 上每种状态测量 12 秒。播放时的 CPU 占用大部分来自 Windows 自身的音频引擎。结果因电脑和音乐而异。要在你的电脑上测量，请使用 PowerShell 7：
+版本 1.6.0，在 Intel Core i5-2400、Windows 10 上每种状态测量 12 秒。播放时的 CPU 占用大部分来自 Windows 自身的音频引擎。结果因电脑和音乐而异。要在你的电脑上测量，请使用 PowerShell 7：
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

@@ -7,7 +7,7 @@
 ほかに音が鳴っていないときに流れ、何かが鳴り始めると静かに退く BGM プレーヤーです。
 
 [![Release](https://img.shields.io/github/v/release/adrielfig/Anfin?color=e0a83a)](https://github.com/adrielfig/Anfin/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-x64-3b6ea8)
+![Windows](https://img.shields.io/badge/Windows-x64%20%7C%20x86%20%7C%20ARM64-3b6ea8)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4c9a6a)](../LICENSE)
 
 <a href="../README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a>
@@ -37,7 +37,7 @@
 2. 開くと、時計の横の通知領域に月が表示されます。再生中は金色、休止中は灰色です。
 3. 月を右クリックして**フォルダー → フォルダーを追加…** を選びます。ダブルクリックで一時停止と再開ができます。
 
-64 ビット版 Windows 用で、Windows 10 で動作を確認しています。署名のないプログラムのため、初回に Windows の警告が出ることがあります。
+`Anfin.exe` は 64 ビット版 Windows を使う大半の PC 用です。32 ビット版 Windows では `Anfin-x86.exe`、ARM 版 Windows では `Anfin-arm64.exe` を使ってください。Windows 10 で動作を確認しています。署名のないプログラムのため、初回に Windows の警告が出ることがあります。
 
 ## 初期設定
 
@@ -63,11 +63,11 @@
 
 | 状態 | CPU（1 コア） | CPU（PC 全体） | プライベートメモリ | ワーキングセット |
 | --- | ---: | ---: | ---: | ---: |
-| 再生中 | 1.52% | 0.38% | 8.3 MB | 22.8 MB |
-| 待機中: ほかのアプリが再生中 | 0.30% | 0.08% | 4.8 MB | 20.4 MB |
-| 待機中: 手動で一時停止 | 0.24% | 0.06% | 4.7 MB | 20.3 MB |
+| 再生中 | 1.44% | 0.36% | 9.0 MB | 23.2 MB |
+| 待機中: ほかのアプリが再生中 | 0.36% | 0.09% | 5.1 MB | 20.4 MB |
+| 待機中: 手動で一時停止 | 0.23% | 0.06% | 5.1 MB | 20.4 MB |
 
-バージョン 1.5.0 を Intel Core i5-2400、Windows 10 の環境で、各状態 12 秒間測定しました。再生中の CPU 使用の大部分は Windows 自体のオーディオエンジンによるものです。結果は PC や音楽によって変わります。自分の PC で測るには PowerShell 7 を使います。
+バージョン 1.6.0 を Intel Core i5-2400、Windows 10 の環境で、各状態 12 秒間測定しました。再生中の CPU 使用の大部分は Windows 自体のオーディオエンジンによるものです。結果は PC や音楽によって変わります。自分の PC で測るには PowerShell 7 を使います。
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"
