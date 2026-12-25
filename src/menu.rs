@@ -2,7 +2,7 @@
 //!
 //! To add an option, add a [`Command`], show it in `menu_items` and carry it out in `run_command`.
 
-use crate::config::{AtNight, Rule, contains};
+use crate::config::{Rule, contains};
 use crate::i18n::{LANGUAGES, with};
 use crate::{App, shell, with_app};
 use std::path::PathBuf;
@@ -28,9 +28,6 @@ enum Command {
     AddFolder,
     OpenFolder,
     RemoveFolder,
-    SetDayStart(u32),
-    SetDayEnd(u32),
-    SetAtNight(AtNight),
     SetShortcuts(&'static str),
     ToggleStartWithWindows,
     SetLanguage(String),
@@ -182,25 +179,6 @@ impl App {
             folders.push(choice(t.remove_folder, Command::RemoveFolder));
         }
 
-        let mut day_starts = Vec::new();
-        let mut day_ends = Vec::new();
-        for hour in 0..24 {
-            let text = format!("{hour}:00");
-            day_starts.push(check(&text, hour == config.day_starts, Command::SetDayStart(hour)));
-            day_ends.push(check(&text, hour == config.day_ends, Command::SetDayEnd(hour)));
-        }
-        let night =
-            |text, choice| check(text, choice == config.at_night, Command::SetAtNight(choice));
-        let schedule = vec![
-            submenu(&format!("{}\t{}:00", t.day_starts, config.day_starts), day_starts),
-            submenu(&format!("{}\t{}:00", t.day_ends, config.day_ends), day_ends),
-            Separator,
-            label(t.at_night),
-            night(t.night_play, AtNight::Play),
-            night(t.night_quiet, AtNight::PlayQuietly),
-            night(t.night_pause, AtNight::Pause),
-        ];
-
         let mut shortcuts = vec![
             choice(
                 &format!("{}\t{}", t.pause_or_resume, keys(|s| s.pause)),
@@ -247,7 +225,6 @@ impl App {
                 Command::TogglePauseForFullScreen,
             ),
             submenu(t.resume_after, resume_after),
-            submenu(t.schedule, schedule),
             Separator,
             submenu(t.shortcuts, shortcuts),
             check(
@@ -302,9 +279,6 @@ impl App {
                     self.set_folder(folder);
                 }
             }
-            Command::SetDayStart(hour) => config.day_starts = hour,
-            Command::SetDayEnd(hour) => config.day_ends = hour,
-            Command::SetAtNight(choice) => config.at_night = choice,
             Command::SetShortcuts(name) => {
                 config.shortcuts = name.into();
                 if !shell::register_shortcuts(self.window, name) {

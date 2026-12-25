@@ -26,7 +26,6 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 - **Funktioniert mit Apps, die Ton aufnehmen.** Replay-Rekorder und Equalizer geben den Ton des PCs wieder, sodass ähnliche Player ständig stoppen und starten. Anfin erkennt und ignoriert sie.
 - **Deine eigene Musik.** Füge beliebig viele Ordner hinzu, auch mit Unterordnern, und wechsle im Menü zwischen ihnen: MP3, M4A, AAC, FLAC, WAV und WMA. Die Zufallswiedergabe spielt jeden Titel einmal, bevor sich etwas wiederholt.
 - **Ausgeglichen und fließend.** Laute und leise Titel klingen etwa gleich laut, und jeder Titel beginnt sanft über dem Ende des vorigen.
-- **Ruhigere Nächte.** Lege fest, wann dein Tag beginnt und endet. Nachts spielt die Musik wie gewohnt, leiser oder gar nicht.
 - **Tastenkürzel.** Pausiere mit Ctrl+Alt+F9, überspringe einen Titel mit Ctrl+Alt+F10 und verringere oder erhöhe die Lautstärke mit Ctrl+Alt+F11 und Ctrl+Alt+F12. Andere Tasten kannst du im Menü auswählen.
 - **Sparsam.** Ein kleines Programm ohne Installation und ohne weitere Software. In der Pause ruht es.
 - **8 Sprachen.** Englisch, Deutsch, Spanisch, Französisch, Portugiesisch, Chinesisch, Japanisch und Koreanisch. Anfin folgt der Sprache von Windows oder deiner Auswahl.
@@ -52,7 +51,6 @@ Für 64-Bit-Windows, getestet unter Windows 10. Das Programm ist nicht signiert,
 | Pausieren, während eine App das Mikrofon verwendet | Ein, außer HasteClip und OBS Studio |
 | Bei Vollbild pausieren | Ein |
 | Fortsetzen nach Stille von | 8 Sekunden |
-| Uhrzeiten | Tag von 8:00 bis 22:00, nachts normale Wiedergabe |
 | Tastenkürzel | Ctrl+Alt + F9, F10, F11, F12 |
 | Mit Windows starten | Aus |
 | Sprache | Wie Windows |

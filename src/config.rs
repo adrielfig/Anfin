@@ -14,10 +14,6 @@ pub struct Config {
     pub resume_after_seconds: u32,
     pub pause_for_microphone: bool,
     pub pause_for_full_screen: bool,
-    /// The day goes from one hour to the other, and may cross midnight.
-    pub day_starts: u32,
-    pub day_ends: u32,
-    pub at_night: AtNight,
     /// The first keys of one of `shell::SHORTCUTS`, or "off".
     pub shortcuts: String,
     /// A code from `i18n`, or "auto" to follow Windows.
@@ -37,14 +33,6 @@ pub enum Rule {
     Ignore,
 }
 
-/// What the music does outside the hours of the day.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum AtNight {
-    Play,
-    PlayQuietly,
-    Pause,
-}
-
 impl Default for Config {
     fn default() -> Self {
         let home = PathBuf::from(std::env::var_os("USERPROFILE").unwrap_or_default());
@@ -58,9 +46,6 @@ impl Default for Config {
             resume_after_seconds: 8,
             pause_for_microphone: true,
             pause_for_full_screen: true,
-            day_starts: 8,
-            day_ends: 22,
-            at_night: AtNight::Play,
             shortcuts: "Ctrl+Alt+F9".into(),
             language: "auto".into(),
             ignored_apps: parse_names("AutumnDeck;FxSound;HasteClip;obs64"),
@@ -102,15 +87,6 @@ impl Config {
                 }
                 "pause_for_microphone" => c.pause_for_microphone = value != "0",
                 "pause_for_full_screen" => c.pause_for_full_screen = value != "0",
-                "day_starts" => c.day_starts = value.parse().unwrap_or(c.day_starts).min(23),
-                "day_ends" => c.day_ends = value.parse().unwrap_or(c.day_ends).min(23),
-                "at_night" => {
-                    c.at_night = match value {
-                        "quiet" => AtNight::PlayQuietly,
-                        "pause" => AtNight::Pause,
-                        _ => AtNight::Play,
-                    }
-                }
                 "shortcuts" => c.shortcuts = value.into(),
                 "language" => c.language = value.into(),
                 "ignored_apps" => c.ignored_apps = parse_names(value),
@@ -133,11 +109,6 @@ impl Config {
 
     fn to_text(&self) -> String {
         let folders: Vec<_> = self.folders.iter().map(|f| f.display().to_string()).collect();
-        let at_night = match self.at_night {
-            AtNight::Play => "play",
-            AtNight::PlayQuietly => "quiet",
-            AtNight::Pause => "pause",
-        };
         let last_song = self.last_song.as_deref().unwrap_or(Path::new(""));
         [
             format!("folder={}", self.folder.display()),
@@ -149,9 +120,6 @@ impl Config {
             format!("resume_after_seconds={}", self.resume_after_seconds),
             format!("pause_for_microphone={}", self.pause_for_microphone as u8),
             format!("pause_for_full_screen={}", self.pause_for_full_screen as u8),
-            format!("day_starts={}", self.day_starts),
-            format!("day_ends={}", self.day_ends),
-            format!("at_night={at_night}"),
             format!("shortcuts={}", self.shortcuts),
             format!("language={}", self.language),
             format!("ignored_apps={}", self.ignored_apps.join(";")),
@@ -162,14 +130,6 @@ impl Config {
         ]
         .map(|line| line + "\r\n")
         .concat()
-    }
-
-    pub fn is_night(&self, hour: u32) -> bool {
-        if self.day_starts < self.day_ends {
-            hour < self.day_starts || hour >= self.day_ends
-        } else {
-            hour < self.day_starts && hour >= self.day_ends
-        }
     }
 
     pub fn rule(&self, app: &str) -> Rule {
@@ -234,9 +194,6 @@ mod tests {
             resume_after_seconds: 15,
             pause_for_microphone: false,
             pause_for_full_screen: false,
-            day_starts: 20,
-            day_ends: 6,
-            at_night: AtNight::PlayQuietly,
             shortcuts: "off".into(),
             language: "es".into(),
             ignored_apps: vec!["HasteClip".into(), "My App".into()],
@@ -262,16 +219,6 @@ mod tests {
     fn settings_from_before_there_were_folders_keep_theirs() {
         let c = Config::parse(r"folder=C:\Calm");
         assert_eq!(c.folders, [PathBuf::from(r"C:\Calm")]);
-    }
-
-    #[test]
-    fn the_day_can_cross_midnight() {
-        let night = |day_starts, day_ends, hour| {
-            Config { day_starts, day_ends, ..Default::default() }.is_night(hour)
-        };
-        assert!(!night(8, 22, 8) && !night(8, 22, 21) && night(8, 22, 22) && night(8, 22, 7));
-        assert!(!night(20, 6, 20) && !night(20, 6, 5) && night(20, 6, 6) && night(20, 6, 19));
-        assert!((0..24).all(|hour| !night(8, 8, hour)));
     }
 
     #[test]

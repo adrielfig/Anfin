@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Removed the **Hours** option, to keep the menu simple.
+
 ## 1.3.0
 
 - Keyboard shortcuts for the volume: Ctrl+Alt+F11 lowers it and Ctrl+Alt+F12 raises it, 10% at a time. The other sets of shortcuts have them too.

@@ -4,7 +4,7 @@
 //! that for other media would stop and start the music forever, so an app that starts and stops
 //! together with us is reported as an echo, to be ignored.
 
-use crate::config::{AtNight, Config, Rule, contains};
+use crate::config::{Config, Rule, contains};
 use crate::monitor::Snapshot;
 use std::collections::HashMap;
 
@@ -27,7 +27,6 @@ const MAX_STEP_MS: u64 = 1000;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Reason {
-    Night,
     Sound(String),
     Microphone(String),
     FullScreen(String),
@@ -127,9 +126,6 @@ impl Gate {
     }
 
     fn reason_to_pause(&self, snapshot: &Snapshot, config: &Config) -> Option<Reason> {
-        if config.at_night == AtNight::Pause && config.is_night(snapshot.hour) {
-            return Some(Reason::Night);
-        }
         if config.pause_for_microphone {
             let mut users = snapshot.microphone_users.iter();
             if let Some(app) = users.find(|app| !contains(&config.ignored_microphones, app)) {
@@ -200,7 +196,6 @@ mod tests {
         mirrors: Vec<&'static str>,
         microphone: Vec<&'static str>,
         full_screen: Option<&'static str>,
-        hour: u32,
         switches: u32,
         echoes: Vec<String>,
     }
@@ -216,7 +211,6 @@ mod tests {
                 mirrors: mirrors.to_vec(),
                 microphone: vec![],
                 full_screen: None,
-                hour: 12,
                 switches: 0,
                 echoes: vec![],
             }
@@ -254,7 +248,6 @@ mod tests {
                     own_peak,
                     microphone_users: self.microphone.iter().map(|m| m.to_string()).collect(),
                     full_screen_app: self.full_screen.map(String::from),
-                    hour: self.hour,
                     ..Default::default()
                 };
                 if let Some(echo) = self.gate.update(self.now, &snapshot, &self.config) {
@@ -396,20 +389,6 @@ mod tests {
         pc.silence(60_000);
         assert_eq!(pc.gate.paused_by, Some(Reason::FullScreen("game".into())));
         pc.config.pause_for_full_screen = false;
-        pc.silence(9000);
-        assert!(pc.gate.playing);
-    }
-
-    #[test]
-    fn pauses_at_night_only_if_asked_to() {
-        let mut pc = Pc::playing(&[]);
-        pc.hour = 23;
-        pc.silence(60_000);
-        assert_eq!(pc.switches, 0);
-        pc.config.at_night = AtNight::Pause;
-        pc.silence(60_000);
-        assert_eq!(pc.gate.paused_by, Some(Reason::Night));
-        pc.hour = 8;
         pc.silence(9000);
         assert!(pc.gate.playing);
     }

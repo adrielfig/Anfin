@@ -13,7 +13,7 @@ mod player;
 mod playlist;
 mod shell;
 
-use config::{AtNight, Config, Rule};
+use config::{Config, Rule};
 use gate::{Gate, Reason};
 use i18n::{Language, with};
 use monitor::{Monitor, Snapshot};
@@ -117,13 +117,8 @@ impl App {
     }
 
     fn update_volume(&mut self) {
-        let mut volume = self.config.volume as f64 / 100.0;
-        if self.config.at_night == AtNight::PlayQuietly && self.config.is_night(self.snapshot.hour)
-        {
-            volume /= 2.0;
-        }
         // Squared, so that the steps sound even.
-        let volume = volume.powi(2) * self.fade;
+        let volume = (self.config.volume as f64 / 100.0).powi(2) * self.fade;
         // With sine and cosine, both songs together sound as loud as one.
         let (incoming, outgoing) = (self.crossfade * FRAC_PI_2).sin_cos();
         self.player.set_volume(volume * self.loudness * incoming);
@@ -322,7 +317,6 @@ impl App {
             return t.no_songs.into();
         }
         match &self.gate.paused_by {
-            Some(Reason::Night) => t.paused_for_night.into(),
             Some(Reason::Sound(app)) => with(t.paused_for, app),
             Some(Reason::Microphone(app)) => with(t.paused_for_microphone, app),
             Some(Reason::FullScreen(app)) => with(t.paused_for_full_screen, app),

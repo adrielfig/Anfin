@@ -11,7 +11,6 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::Media::Audio::Endpoints::IAudioMeterInformation;
 use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree};
-use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{Interface, PWSTR, Result};
@@ -27,7 +26,6 @@ pub struct Snapshot {
     pub microphone_users: Vec<String>,
     pub full_screen_app: Option<String>,
     pub default_output: String,
-    pub hour: u32,
 }
 
 pub struct AppLevel {
@@ -79,7 +77,6 @@ impl Monitor {
             microphone_users: self.microphone_users.clone(),
             full_screen_app: full_screen_app(),
             default_output: self.default_output.clone(),
-            hour: unsafe { GetLocalTime() }.wHour as u32,
             ..Default::default()
         };
         for (pid, meter) in &self.meters {
