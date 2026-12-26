@@ -30,7 +30,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 - **Wähle, wo sie spielt.** Folge der Audioausgabe von Windows oder wähle eine andere, etwa die Lautsprecher, während du Kopfhörer trägst. Wird sie getrennt, läuft die Musik über die Ausgabe von Windows, bis sie wieder da ist.
 - **Tastenkürzel.** Pausiere mit Ctrl+Alt+F9, überspringe einen Titel mit Ctrl+Alt+F10 und verringere oder erhöhe die Lautstärke mit Ctrl+Alt+F11 und Ctrl+Alt+F12. Andere Tasten kannst du in den Einstellungen auswählen.
 - **Sparsam.** Ein kleines Programm ohne Installation und ohne weitere Software. In der Pause ruht es.
-- **Updates auf Wunsch.** Die Einstellungen zeigen deine Version. Ein Klick sucht auf GitHub nach einer neueren. Von selbst geht Anfin nie ins Internet.
+- **Aktualisiert sich selbst.** Anfin sucht auf GitHub nach einer neuen Version, prüft den Download und installiert sie, während die Musik ruht. Nur dafür geht es ins Internet, und du kannst es in den Einstellungen ausschalten.
 - **8 Sprachen.** Englisch, Deutsch, Spanisch, Französisch, Portugiesisch, Chinesisch, Japanisch und Koreanisch. Anfin folgt der Sprache von Windows oder deiner Auswahl.
 
 ## Erste Schritte
@@ -58,6 +58,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 | Nach Stille fortsetzen | Ein, nach 8 Sekunden |
 | Tastenkürzel | Ctrl+Alt + F9, F10, F11, F12 |
 | Mit Windows starten | Aus |
+| Automatisch aktualisieren | Ein |
 | Sprache | Wie Windows |
 
 Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit Windows starten** ausschalten und beide Dateien löschen.
@@ -66,12 +67,12 @@ Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit 
 
 | Zustand | CPU (ein Kern) | CPU (ganzer PC) | Privater Speicher | Arbeitssatz |
 | --- | ---: | ---: | ---: | ---: |
-| Wiedergabe | 1,46% | 0,36% | 8,3 MB | 22,8 MB |
-| Leerlauf: eine andere App spielt | 0,29% | 0,07% | 5,8 MB | 21,0 MB |
-| Leerlauf: von dir pausiert | 0,21% | 0,05% | 5,8 MB | 21,0 MB |
-| Wiedergabe mit offenem Fenster | 2,19% | 0,55% | 14,2 MB | 45,5 MB |
+| Wiedergabe | 1,16% | 0,29% | 11,7 MB | 26,8 MB |
+| Leerlauf: eine andere App spielt | 0,33% | 0,08% | 5,4 MB | 21,6 MB |
+| Leerlauf: von dir pausiert | 0,23% | 0,06% | 5,3 MB | 21,6 MB |
+| Wiedergabe mit offenem Fenster | 1,99% | 0,50% | 22,6 MB | 52,8 MB |
 
-Version 1.7.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. Wurde das Fenster einmal geöffnet, bleiben etwa 6 MB belegt, bis Anfin neu startet. So misst du selbst mit PowerShell 7:
+Version 1.8.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. Wurde das Fenster einmal geöffnet, bleiben etwa 6 MB belegt, bis Anfin neu startet. Die Suche nach Updates braucht etwa 1 MB mehr. So misst du selbst mit PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

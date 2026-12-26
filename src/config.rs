@@ -21,6 +21,7 @@ pub struct Config {
     pub pause_for_microphone: bool,
     pub pause_for_full_screen: bool,
     /// The first keys of one of `shell::SHORTCUTS`, or "off".
+    pub auto_update: bool,
     pub shortcuts: String,
     /// A code from `i18n`, or "auto" to follow Windows.
     pub language: String,
@@ -55,6 +56,7 @@ impl Default for Config {
             resume_after_seconds: 8,
             pause_for_microphone: true,
             pause_for_full_screen: true,
+            auto_update: true,
             shortcuts: "Ctrl+Alt+F9".into(),
             language: "auto".into(),
             ignored_apps: parse_names("AutumnDeck;FxSound;HasteClip;obs64"),
@@ -99,6 +101,7 @@ impl Config {
                 }
                 "pause_for_microphone" => c.pause_for_microphone = value != "0",
                 "pause_for_full_screen" => c.pause_for_full_screen = value != "0",
+                "auto_update" => c.auto_update = value != "0",
                 "shortcuts" => c.shortcuts = value.into(),
                 "language" => c.language = value.into(),
                 "ignored_apps" => c.ignored_apps = parse_names(value),
@@ -135,6 +138,7 @@ impl Config {
             format!("resume_after_seconds={}", self.resume_after_seconds),
             format!("pause_for_microphone={}", self.pause_for_microphone as u8),
             format!("pause_for_full_screen={}", self.pause_for_full_screen as u8),
+            format!("auto_update={}", self.auto_update as u8),
             format!("shortcuts={}", self.shortcuts),
             format!("language={}", self.language),
             format!("ignored_apps={}", self.ignored_apps.join(";")),
@@ -212,6 +216,7 @@ mod tests {
             resume_after_seconds: 15,
             pause_for_microphone: false,
             pause_for_full_screen: false,
+            auto_update: false,
             shortcuts: "off".into(),
             language: "es".into(),
             ignored_apps: vec!["HasteClip".into(), "My App".into()],

@@ -4,6 +4,7 @@
 .DESCRIPTION
   Counts processor cycles, which is far more precise than the usual CPU time (that one only moves
   in steps of about 16 ms). Close Anfin first, and leave the PC silent. Takes about 2 minutes.
+  It does not look for updates meanwhile, because that would fall into one of the states.
 .EXAMPLE
   .\scripts\benchmark.ps1 -Music "$HOME\Music"
 #>
@@ -42,7 +43,7 @@ $tone.Write([Text.Encoding]::ASCII.GetBytes('data')); $tone.Write([int]($count *
 foreach ($i in 0..($count - 1)) { $tone.Write([int16](130 * [Math]::Sin(2 * [Math]::PI * 40 * $i / $rate))) }
 $tone.Close()
 
-Set-Content "$work\bench.ini" "folder=$Music`nvolume=20`nshuffle=1`nresume_after_seconds=1`npause_for_microphone=0`npause_for_full_screen=0`nignored_apps=AutumnDeck;FxSound;HasteClip;obs64"
+Set-Content "$work\bench.ini" "folder=$Music`nvolume=20`nshuffle=1`nresume_after_seconds=1`npause_for_microphone=0`npause_for_full_screen=0`nauto_update=0`nignored_apps=AutumnDeck;FxSound;HasteClip;obs64"
 
 function Measure-State([string]$State) {
     $before = [Native]::Cycles($app.Handle); $clock = [Diagnostics.Stopwatch]::StartNew()

@@ -30,7 +30,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 - **Choisissez où elle joue.** Suivez la sortie audio de Windows ou choisissez-en une autre, comme les enceintes pendant que vous portez un casque. Si elle est déconnectée, la musique passe par la sortie de Windows jusqu’à son retour.
 - **Raccourcis clavier.** Mettez en pause avec Ctrl+Alt+F9, passez au morceau suivant avec Ctrl+Alt+F10, et baissez ou augmentez le volume avec Ctrl+Alt+F11 et Ctrl+Alt+F12. Vous pouvez choisir d'autres touches dans les paramètres.
 - **Léger.** Un seul petit programme, sans installation ni autre logiciel. Il se repose pendant les pauses.
-- **Mises à jour à la demande.** Les paramètres affichent votre version. Un clic permet d'en chercher une plus récente sur GitHub. Anfin ne se connecte jamais à internet de lui-même.
+- **Se met à jour tout seul.** Anfin cherche une nouvelle version sur GitHub, vérifie le téléchargement et l'installe pendant que la musique est au repos. Il ne se connecte à internet que pour cela, et vous pouvez le désactiver dans les paramètres.
 - **8 langues.** Anglais, allemand, espagnol, français, portugais, chinois, japonais et coréen. Anfin suit la langue de Windows ou celle de votre choix.
 
 ## Pour commencer
@@ -58,6 +58,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 | Reprendre après le silence | Activé, après 8 secondes |
 | Raccourcis clavier | Ctrl+Alt + F9, F10, F11, F12 |
 | Démarrer avec Windows | Désactivé |
+| Mettre à jour automatiquement | Activé |
 | Langue | Comme Windows |
 
 Les réglages sont conservés dans `anfin.ini`, à côté du programme. Pour retirer Anfin, désactivez **Démarrer avec Windows** et supprimez les deux fichiers.
@@ -66,12 +67,12 @@ Les réglages sont conservés dans `anfin.ini`, à côté du programme. Pour ret
 
 | État | CPU (un cœur) | CPU (tout le PC) | Mémoire privée | Plage de travail |
 | --- | ---: | ---: | ---: | ---: |
-| Lecture | 1,46% | 0,36% | 8,3 MB | 22,8 MB |
-| Au repos : une autre application joue | 0,29% | 0,07% | 5,8 MB | 21,0 MB |
-| Au repos : en pause par vous | 0,21% | 0,05% | 5,8 MB | 21,0 MB |
-| Lecture, avec la fenêtre ouverte | 2,19% | 0,55% | 14,2 MB | 45,5 MB |
+| Lecture | 1,16% | 0,29% | 11,7 MB | 26,8 MB |
+| Au repos : une autre application joue | 0,33% | 0,08% | 5,4 MB | 21,6 MB |
+| Au repos : en pause par vous | 0,23% | 0,06% | 5,3 MB | 21,6 MB |
+| Lecture, avec la fenêtre ouverte | 1,99% | 0,50% | 22,6 MB | 52,8 MB |
 
-Version 1.7.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Une fois la fenêtre ouverte, environ 6 Mo restent utilisés jusqu'au redémarrage d'Anfin. Pour mesurer chez vous, utilisez PowerShell 7 :
+Version 1.8.0, mesurée pendant 12 secondes dans chaque état sur un Intel Core i5-2400 sous Windows 10. Pendant la lecture, l'essentiel du CPU est utilisé par le moteur audio de Windows lui-même. Les résultats varient selon le PC et la musique. Une fois la fenêtre ouverte, environ 6 Mo restent utilisés jusqu'au redémarrage d'Anfin, et la recherche de mises à jour en ajoute environ 1 Mo. Pour mesurer chez vous, utilisez PowerShell 7 :
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

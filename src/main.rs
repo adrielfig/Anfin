@@ -14,6 +14,7 @@ mod player;
 mod playlist;
 mod shell;
 mod song;
+mod update;
 mod window;
 
 use config::{Config, Rule};
@@ -30,6 +31,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
+use update::Update;
 use windows::Win32::Foundation::*;
 use windows::Win32::System::Com::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -42,7 +44,7 @@ const WM_TRAY: u32 = WM_APP;
 const WM_SNAPSHOT: u32 = WM_APP + 1;
 const WM_PLAYER: u32 = WM_APP + 2;
 const WM_ALREADY_OPEN: u32 = WM_APP + 3;
-const WM_LATEST_VERSION: u32 = WM_APP + 4;
+const WM_UPDATE: u32 = WM_APP + 4;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -56,13 +58,21 @@ const CROSSFADE_MS: f64 = 6000.0;
 const PUT_AWAY_TIMER: usize = 2;
 const PUT_AWAY_AFTER_MS: u32 = 30_000;
 
+const UPDATE_TIMER: usize = 3;
+const FIRST_UPDATE_CHECK_MS: u32 = 60_000;
+const UPDATE_CHECK_EVERY_MS: u32 = 6 * 60 * 60 * 1000;
+
+/// Exit codes of the message loop.
+const RESTART: i32 = 1;
+const RESTART_WITH_WINDOW: i32 = 2;
+
 const MAX_FAILURES: u32 = 10;
 const RETRY_AFTER_MS: u64 = 30_000;
 
 const WINDOW_CLASS: PCWSTR = w!("AnfinWindow");
 
 static LATEST_SNAPSHOT: Mutex<Option<Snapshot>> = Mutex::new(None);
-static LATEST_VERSION: Mutex<Option<String>> = Mutex::new(None);
+static LATEST_UPDATE: Mutex<Option<Result<Update>>> = Mutex::new(None);
 static MONITOR_EVERY_MS: AtomicU32 = AtomicU32::new(500);
 static TASKBAR_CREATED: OnceLock<u32> = OnceLock::new();
 
@@ -94,6 +104,9 @@ struct App {
     outgoing_loudness: f64,
     failures: u32,
     retry_at: u64,
+    /// A new version took the place of this program and waits for a restart.
+    updated: bool,
+    exit_code: i32,
 }
 
 impl App {
@@ -167,6 +180,10 @@ impl App {
             && old.default_output != self.snapshot.default_output;
         if default_changed || self.player.output != self.output() {
             self.change_output();
+        }
+        // While the user paused it, a restart would bring the music back.
+        if self.updated && self.enabled && !self.running && self.view.is_none() {
+            self.restart();
         }
         self.refresh();
     }
@@ -362,27 +379,40 @@ impl App {
     }
 
     /// Asks on a thread of its own, because the answer can take a while.
-    fn check_for_updates(&self) {
+    fn look_for_updates(&self, asked_by_user: bool) {
         let window = self.window.0 as isize;
+        let install = self.config.auto_update && update::can_install();
         std::thread::spawn(move || unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            *LATEST_VERSION.lock().unwrap() = shell::latest_version().ok();
+            *LATEST_UPDATE.lock().unwrap() = Some(update::look(install));
             let window = HWND(window as *mut _);
-            let _ = PostMessageW(Some(window), WM_LATEST_VERSION, WPARAM(0), LPARAM(0));
+            let _ =
+                PostMessageW(Some(window), WM_UPDATE, WPARAM(asked_by_user as usize), LPARAM(0));
         });
     }
 
-    fn on_latest_version(&mut self, latest: Option<String>) {
-        self.log(&format!("latest version: {latest:?}"));
+    fn on_update(&mut self, update: Result<Update>, asked_by_user: bool) {
+        self.log(&format!("update: {update:?}"));
+        self.updated |= matches!(update, Ok(Update::Installed));
+        if !asked_by_user {
+            return;
+        }
         let t = self.texts();
-        match latest {
-            None => self.tray.balloon(t.update_failed),
-            Some(latest) if shell::is_newer(&latest, VERSION) => {
-                self.tray.balloon(&with(t.update_found, latest));
+        match update {
+            Ok(Update::Installed) => self.restart(),
+            Ok(Update::Found(version)) => {
+                self.tray.balloon(&with(t.update_found, version));
                 shell::open("https://github.com/adrielfig/Anfin/releases/latest");
             }
-            Some(_) => self.tray.balloon(t.up_to_date),
+            Ok(Update::UpToDate) => self.tray.balloon(t.up_to_date),
+            Err(_) => self.tray.balloon(t.update_failed),
         }
+    }
+
+    fn restart(&mut self) {
+        self.exit_code = if self.view.is_some() { RESTART_WITH_WINDOW } else { RESTART };
+        // Not destroyed here, because closing also needs the app.
+        let _ = unsafe { PostMessageW(Some(self.window), WM_CLOSE, WPARAM(0), LPARAM(0)) };
     }
 
     fn status(&self) -> String {
@@ -435,21 +465,32 @@ unsafe extern "system" fn window_proc(window: HWND, msg: u32, wp: WPARAM, lp: LP
         },
         WM_HOTKEY => menu::run_shortcut(wp.0),
         WM_ALREADY_OPEN => window::open(),
-        WM_LATEST_VERSION => {
-            let latest = LATEST_VERSION.lock().unwrap().take();
-            with_app(|app| app.on_latest_version(latest));
+        WM_TIMER if wp.0 == UPDATE_TIMER => {
+            unsafe { SetTimer(Some(window), UPDATE_TIMER, UPDATE_CHECK_EVERY_MS, None) };
+            with_app(|app| {
+                if app.config.auto_update && update::can_install() {
+                    app.look_for_updates(false);
+                }
+            });
+        }
+        WM_UPDATE => {
+            let update = LATEST_UPDATE.lock().unwrap().take();
+            if let Some(update) = update {
+                with_app(|app| app.on_update(update, wp.0 != 0));
+            }
         }
         // Windows is shutting down.
         WM_ENDSESSION => {
             with_app(App::save);
         }
         WM_DESTROY => {
-            with_app(|app| {
+            let exit_code = with_app(|app| {
                 app.save();
                 app.tray.remove();
+                app.exit_code
             });
             APP.with(|app| app.take());
-            unsafe { PostQuitMessage(0) };
+            unsafe { PostQuitMessage(exit_code.unwrap_or_default()) };
         }
         _ if Some(&msg) == TASKBAR_CREATED.get() => {
             with_app(|app| app.tray.add());
@@ -481,10 +522,7 @@ fn watch_other_apps(window: isize) {
 }
 
 fn run() -> Result<()> {
-    let exe = std::env::current_exe().unwrap_or_default();
-    // winget opens the program through a link that is in another folder.
-    let exe = std::fs::read_link(&exe).unwrap_or(exe);
-    let mut config_path = exe.with_file_name("anfin.ini");
+    let mut config_path = shell::program().with_file_name("anfin.ini");
     let mut uses_own_config = true;
     let mut logging = false;
     let mut in_background = false;
@@ -503,7 +541,7 @@ fn run() -> Result<()> {
     }
 
     unsafe {
-        let _single_instance = CreateMutexW(None, false, w!("Anfin.SingleInstance"))?;
+        let single_instance = CreateMutexW(None, false, w!("Anfin.SingleInstance"))?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
             if let Ok(other) = FindWindowW(WINDOW_CLASS, None) {
                 let _ = AllowSetForegroundWindow(ASFW_ANY);
@@ -571,6 +609,8 @@ fn run() -> Result<()> {
             outgoing_loudness: 1.0,
             failures: 0,
             retry_at: 0,
+            updated: false,
+            exit_code: 0,
         };
         APP.set(Some(app));
 
@@ -585,6 +625,9 @@ fn run() -> Result<()> {
             shell::set_start_with_windows(true);
         }
 
+        update::remove_old_program();
+        SetTimer(Some(window), UPDATE_TIMER, FIRST_UPDATE_CHECK_MS, None);
+
         if !in_background {
             window::open();
         }
@@ -593,6 +636,18 @@ fn run() -> Result<()> {
         while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);
+        }
+
+        let exit_code = msg.wParam.0 as i32;
+        if exit_code != 0 {
+            CloseHandle(single_instance)?;
+            let args = std::env::args_os().skip(1).filter(|arg| arg != "--background");
+            let mut program = std::process::Command::new(shell::program());
+            program.args(args);
+            if exit_code == RESTART {
+                program.arg("--background");
+            }
+            program.spawn()?;
         }
     }
     Ok(())

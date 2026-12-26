@@ -8,7 +8,7 @@ use crate::config::{Rule, contains};
 use crate::i18n::{LANGUAGES, with};
 use crate::menu::{self, Command};
 use crate::song::{self, Details};
-use crate::{App, VERSION, shell, with_app};
+use crate::{App, VERSION, shell, update, with_app};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use windows::Win32::Foundation::*;
@@ -654,6 +654,9 @@ impl App {
         }
         view.pick(t.language, language, languages);
 
+        if update::can_install() {
+            view.toggle(t.auto_update, config.auto_update, Command::ToggleAutoUpdate);
+        }
         let version = with(t.version, VERSION);
         view.button(&version, t.check_for_updates, Click::Run(Command::CheckForUpdates));
 

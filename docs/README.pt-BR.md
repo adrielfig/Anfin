@@ -30,7 +30,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 - **Escolha onde ela toca.** Siga a saída de áudio do Windows ou escolha outra, como as caixas de som enquanto você usa fones. Se ela for desconectada, a música vai para a saída do Windows até ela voltar.
 - **Atalhos de teclado.** Pause com Ctrl+Alt+F9, pule a música com Ctrl+Alt+F10 e diminua ou aumente o volume com Ctrl+Alt+F11 e Ctrl+Alt+F12. Dá para escolher outras teclas nas configurações.
 - **Leve.** Um único programa pequeno, sem instalador e sem precisar de outros softwares. Ele descansa enquanto está pausado.
-- **Atualizações quando você quiser.** As configurações mostram a sua versão. Com um clique, você procura uma mais nova no GitHub. O Anfin nunca acessa a internet sozinho.
+- **Atualiza sozinho.** O Anfin procura uma versão nova no GitHub, confere o download e a instala enquanto a música descansa. Ele só acessa a internet para isso, e você pode desligar nas configurações.
 - **8 idiomas.** Inglês, alemão, espanhol, francês, português, chinês, japonês e coreano. Segue o idioma do Windows ou o que você escolher.
 
 ## Primeiros passos
@@ -58,6 +58,7 @@ O `Anfin.exe` é para a maioria dos PCs, com Windows de 64 bits. Para Windows de
 | Voltar após o silêncio | Ligado, após 8 segundos |
 | Atalhos de teclado | Ctrl+Alt + F9, F10, F11, F12 |
 | Iniciar com o Windows | Desligado |
+| Atualizar automaticamente | Ligado |
 | Idioma | Igual ao Windows |
 
 As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anfin, desligue **Iniciar com o Windows** e apague os dois arquivos.
@@ -66,12 +67,12 @@ As configurações ficam em `anfin.ini`, ao lado do programa. Para remover o Anf
 
 | Estado | CPU (um núcleo) | CPU (PC inteiro) | Memória privada | Memória em uso |
 | --- | ---: | ---: | ---: | ---: |
-| Tocando | 1,46% | 0,36% | 8,3 MB | 22,8 MB |
-| Ocioso: outro aplicativo tocando | 0,29% | 0,07% | 5,8 MB | 21,0 MB |
-| Ocioso: pausado por você | 0,21% | 0,05% | 5,8 MB | 21,0 MB |
-| Tocando, com a janela aberta | 2,19% | 0,55% | 14,2 MB | 45,5 MB |
+| Tocando | 1,16% | 0,29% | 11,7 MB | 26,8 MB |
+| Ocioso: outro aplicativo tocando | 0,33% | 0,08% | 5,4 MB | 21,6 MB |
+| Ocioso: pausado por você | 0,23% | 0,06% | 5,3 MB | 21,6 MB |
+| Tocando, com a janela aberta | 1,99% | 0,50% | 22,6 MB | 52,8 MB |
 
-Versão 1.7.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Depois que a janela é aberta uma vez, cerca de 6 MB continuam em uso até o Anfin reiniciar. Para medir no seu, use o PowerShell 7:
+Versão 1.8.0, medida por 12 segundos em cada estado em um Intel Core i5-2400 com Windows 10. A maior parte do uso de CPU ao tocar é do próprio motor de áudio do Windows. Os resultados variam com o PC e a música. Depois que a janela é aberta uma vez, cerca de 6 MB continuam em uso até o Anfin reiniciar, e procurar atualizações acrescenta cerca de 1 MB. Para medir no seu, use o PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

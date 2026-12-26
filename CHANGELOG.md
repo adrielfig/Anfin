@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0
+
+- **Automatic updates:** Anfin now looks for a new version on GitHub one minute after it starts, and then every 6 hours. It checks the download, installs it and restarts while the music is resting and the window is closed. On by default: to turn it off, use **Settings → General → Update automatically**.
+- With automatic updates on, **Check for updates** also installs the new version, instead of opening its page.
+
 ## 1.7.0
 
 - **A window:** click the moon, or open Anfin again, to see the cover, title, artist and album of the song, jump to any point and change every setting. The menu of the moon is now short, and a double-click no longer pauses.

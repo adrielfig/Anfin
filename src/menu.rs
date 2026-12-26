@@ -31,6 +31,7 @@ pub enum Command {
     SetShortcuts(&'static str),
     ToggleStartWithWindows,
     SetLanguage(String),
+    ToggleAutoUpdate,
     CheckForUpdates,
     OpenWindow,
     Exit,
@@ -160,7 +161,9 @@ impl App {
                 }
             }
             Command::SetLanguage(code) => config.language = code,
-            Command::CheckForUpdates => self.check_for_updates(),
+            Command::ToggleAutoUpdate => config.auto_update = !config.auto_update,
+            Command::CheckForUpdates if self.updated => self.restart(),
+            Command::CheckForUpdates => self.look_for_updates(true),
             Command::OpenFolder => shell::open(&config.folder),
             Command::ToggleStartWithWindows => {
                 if !shell::set_start_with_windows(!shell::starts_with_windows()) {
