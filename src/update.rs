@@ -66,21 +66,9 @@ pub fn remove_old_program() {
 
 fn download(file: &str) -> Result<Vec<u8>> {
     let address = HSTRING::from(format!("{DOWNLOADS}/{file}"));
-    let mut content = Vec::new();
-    let mut part = [0u8; 16 * 1024];
-    unsafe {
-        let mut stream = None;
-        URLOpenBlockingStreamW(None, &address, &mut stream, 0, None)?;
-        let stream = stream.ok_or(E_FAIL)?;
-        loop {
-            let mut read = 0;
-            stream.Read(part.as_mut_ptr() as *mut _, part.len() as u32, Some(&mut read)).ok()?;
-            if read == 0 {
-                return Ok(content);
-            }
-            content.extend_from_slice(&part[..read as usize]);
-        }
-    }
+    let mut stream = None;
+    unsafe { URLOpenBlockingStreamW(None, &address, &mut stream, 0, None)? };
+    shell::read_stream(&stream.ok_or(E_FAIL)?)
 }
 
 /// Windows lets a running program be renamed, but not overwritten.

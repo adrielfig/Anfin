@@ -4,7 +4,7 @@ use crate::playlist::EXTENSIONS;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use windows::Win32::Foundation::{ERROR_SUCCESS, HWND};
-use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree, IStream};
 use windows::Win32::System::Registry::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
@@ -142,6 +142,20 @@ pub fn open(target: impl AsRef<OsStr>) {
     let target = HSTRING::from(target.as_ref());
     unsafe {
         ShellExecuteW(None, w!("open"), &target, None, None, SW_SHOWNORMAL);
+    }
+}
+
+pub fn read_stream(stream: &IStream) -> Result<Vec<u8>> {
+    let mut content = Vec::new();
+    let mut part = [0u8; 16 * 1024];
+    loop {
+        let mut read = 0;
+        let to = part.as_mut_ptr() as *mut _;
+        unsafe { stream.Read(to, part.len() as u32, Some(&mut read)).ok()? };
+        if read == 0 {
+            return Ok(content);
+        }
+        content.extend_from_slice(&part[..read as usize]);
     }
 }
 

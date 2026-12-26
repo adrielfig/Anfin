@@ -1,13 +1,16 @@
 //! What the window shows about a song: title, artist, album, length and cover, as Windows reads them.
 
-use crate::playlist;
+use crate::{playlist, shell};
 use std::path::PathBuf;
-use windows::Win32::Foundation::{PROPERTYKEY, SIZE};
-use windows::Win32::Graphics::Gdi::*;
+use std::ptr::null;
+use windows::Win32::Foundation::{E_FAIL, PROPERTYKEY};
+use windows::Win32::Graphics::Imaging::*;
 use windows::Win32::Storage::EnhancedStorage::*;
-use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
+use windows::Win32::System::Variant::VT_STREAM;
+use windows::Win32::UI::Shell::PropertiesSystem::*;
 use windows::Win32::UI::Shell::*;
-use windows::core::{HSTRING, Interface, Result};
+use windows::core::{HSTRING, Result};
 
 pub struct Details {
     pub path: PathBuf,
@@ -26,7 +29,7 @@ pub struct Picture {
 }
 
 /// Can take a while on a slow disk. What the file does not say stays empty.
-pub fn read(path: PathBuf, cover_size: i32) -> Details {
+pub fn read(path: PathBuf, cover_size: u32) -> Details {
     let name = HSTRING::from(path.as_os_str());
     let item: Option<IShellItem2> = unsafe { SHCreateItemFromParsingName(&name, None) }.ok();
     let item = item.as_ref();
@@ -41,7 +44,7 @@ pub fn read(path: PathBuf, cover_size: i32) -> Details {
         artist: text(&PKEY_Music_Artist),
         album: text(&PKEY_Music_AlbumTitle),
         seconds: length.unwrap_or(0) as f64 / 1e7,
-        cover: item.and_then(|item| cover(item, cover_size)),
+        cover: item.and_then(|item| cover(item, cover_size).ok()),
         path,
     }
 }
@@ -55,42 +58,36 @@ fn text(item: &IShellItem2, key: &PROPERTYKEY) -> Result<String> {
     }
 }
 
-fn cover(item: &IShellItem2, size: i32) -> Option<Picture> {
+/// The cover in the file, reduced until its shorter side has this size.
+fn cover(item: &IShellItem2, size: u32) -> Result<Picture> {
     unsafe {
-        let images: IShellItemImageFactory = item.cast().ok()?;
-        let bitmap = images
-            .GetImage(SIZE { cx: size, cy: size }, SIIGBF_THUMBNAILONLY | SIIGBF_BIGGERSIZEOK)
-            .ok()?;
-        let mut info = BITMAP::default();
-        GetObjectW(bitmap.into(), size_of::<BITMAP>() as i32, Some(&mut info as *mut _ as *mut _));
-        let mut header = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER {
-                biSize: size_of::<BITMAPINFOHEADER>() as u32,
-                biWidth: info.bmWidth,
-                biHeight: -info.bmHeight, // from the top row down
-                biPlanes: 1,
-                biBitCount: 32,
-                ..Default::default()
-            },
-            ..Default::default()
-        };
-        let mut pixels = vec![0; (info.bmWidth * info.bmHeight * 4) as usize];
-        let screen = GetDC(None);
-        let rows = GetDIBits(
-            screen,
-            bitmap,
-            0,
-            info.bmHeight as u32,
-            Some(pixels.as_mut_ptr() as *mut _),
-            &mut header,
-            DIB_RGB_COLORS,
-        );
-        ReleaseDC(None, screen);
-        let _ = DeleteObject(bitmap.into());
-        (rows > 0).then_some(Picture {
-            width: info.bmWidth as u32,
-            height: info.bmHeight as u32,
-            pixels,
-        })
+        let store: IPropertyStore = item.GetPropertyStore(GPS_DEFAULT)?;
+        let value = store.GetValue(&PKEY_ThumbnailStream)?;
+        let value = &value.Anonymous.Anonymous;
+        if value.vt != VT_STREAM {
+            return Err(E_FAIL.into());
+        }
+        let bytes = shell::read_stream(value.Anonymous.pStream.as_ref().ok_or(E_FAIL)?)?;
+        // In some songs, Windows leaves the description of the cover in front of the JPEG or PNG.
+        let is_start = |bytes: &[u8]| matches!(bytes, [0xff, 0xd8, 0xff] | [0x89, b'P', b'N']);
+        let start = bytes.windows(3).position(is_start).unwrap_or(0);
+        let stream = SHCreateMemStream(Some(&bytes[start..])).ok_or(E_FAIL)?;
+
+        let wic: IWICImagingFactory =
+            CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
+        let decoder =
+            wic.CreateDecoderFromStream(&stream, null(), WICDecodeMetadataCacheOnDemand)?;
+        let image = decoder.GetFrame(0)?;
+        let (mut width, mut height) = (0, 0);
+        image.GetSize(&mut width, &mut height)?;
+        let scale = (size as f32 / width.min(height) as f32).min(1.0);
+        width = (width as f32 * scale).round() as u32;
+        height = (height as f32 * scale).round() as u32;
+        let scaler = wic.CreateBitmapScaler()?;
+        scaler.Initialize(&image, width, height, WICBitmapInterpolationModeFant)?;
+        let image = WICConvertBitmapSource(&GUID_WICPixelFormat32bppBGR, &scaler)?;
+        let mut pixels = vec![0; (width * height * 4) as usize];
+        image.CopyPixels(null(), width * 4, &mut pixels)?;
+        Ok(Picture { width, height, pixels })
     }
 }

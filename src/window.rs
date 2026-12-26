@@ -380,7 +380,7 @@ impl App {
         let song = self.player.song();
         if view.song.as_ref() != song {
             view.song = song.cloned();
-            view.load_details((COVER.w * scale) as i32);
+            view.load_details((COVER.w * scale) as u32);
         }
         unsafe {
             let mut paint = PAINTSTRUCT::default();
@@ -760,7 +760,7 @@ impl View {
         None
     }
 
-    fn load_details(&mut self, cover_size: i32) {
+    fn load_details(&mut self, cover_size: u32) {
         let Some(song) = self.song.clone() else {
             self.show_details(None);
             return;

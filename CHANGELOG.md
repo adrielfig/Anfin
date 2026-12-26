@@ -4,6 +4,7 @@
 
 - **A single song:** choose one song instead of a whole folder, with **Add song…**. It plays again and again, and stays in the list beside your folders.
 - **The folder is easier to change:** the choice moved from the settings to the main window, above the volume.
+- **Missing covers:** some MP3 files have a cover that Windows cannot show. Anfin now reads it from the file.
 
 ## 1.8.0
 
