@@ -25,7 +25,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 - **Rules for each app.** Let an app pause the music, ignore only its notifications, or ignore it completely. With its notifications ignored, a Discord ping does not stop the music, but a call does.
 - **Respects calls and full screen.** It stays paused while an app uses the microphone, so a silent moment in a call does not bring the music back, and while a game or a film fills the screen. Both can be turned off, and any app can be ignored for the microphone.
 - **Works with apps that capture audio.** Replay recorders and equalizers repeat the sound of the PC, which makes similar players stop and start over and over. Anfin recognizes them and ignores them.
-- **Your own music.** Add as many folders as you like, subfolders included, and switch between them in the settings: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
+- **Your own music.** Add as many folders as you like, subfolders included, or a single song to play again and again, and switch between them in the window: MP3, M4A, AAC, FLAC, WAV and WMA. Shuffle plays every song once before repeating.
 - **Even and smooth.** Loud and quiet songs play at about the same loudness, and each song begins softly over the end of the last one.
 - **Choose where it plays.** Follow the audio output of Windows or pick another one, such as the speakers while you wear headphones. If it is disconnected, the music goes to the output of Windows until it comes back.
 - **Keyboard shortcuts.** Pause with Ctrl+Alt+F9, skip a song with Ctrl+Alt+F10, and lower or raise the volume with Ctrl+Alt+F11 and Ctrl+Alt+F12. You can pick other keys in the settings.
@@ -37,7 +37,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 
 1. Download `Anfin.exe` from the [latest release](https://github.com/adrielfig/Anfin/releases/latest) and put it in a folder of its own.
 2. Open it. A moon appears in the system tray, next to the clock: golden while playing, gray while resting.
-3. Click the moon to open the window, then the gear, and pick your folder under **Music → Folder → Add folder…**. Right-click the moon to pause, skip or exit.
+3. Click the moon to open the window, and pick your folder or a song above the volume, with **Add folder…** or **Add song…**. The gear has the settings. Right-click the moon to pause, skip or exit.
 
 `Anfin.exe` is for most PCs, with 64-bit Windows. For 32-bit Windows, use `Anfin-x86.exe`, and for Windows on ARM, `Anfin-arm64.exe`. Tested on Windows 10. The program is not signed, so Windows may show a warning the first time.
 
@@ -45,7 +45,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 
 | Setting | Default |
 | --- | --- |
-| Folder | Your Music folder |
+| Folder or song | Your Music folder |
 | Volume | 50% |
 | Audio output | Same as Windows |
 | Same loudness for every song | On |

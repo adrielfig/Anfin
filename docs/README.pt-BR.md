@@ -25,7 +25,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 - **Regras para cada aplicativo.** Deixe um aplicativo pausar a música, ignore só as notificações dele ou ignore-o por completo. Com as notificações do Discord ignoradas, um aviso não para a música, mas uma chamada para.
 - **Respeita chamadas e tela cheia.** A música continua pausada enquanto um aplicativo usa o microfone, para não voltar em um momento de silêncio da chamada, e enquanto um jogo ou filme ocupa a tela. As duas opções podem ser desligadas, e dá para ignorar o microfone de qualquer aplicativo.
 - **Funciona com aplicativos que captam áudio.** Gravadores de replay e equalizadores repetem o som do PC, e isso faz players parecidos pararem e voltarem sem fim. O Anfin os reconhece e ignora.
-- **Sua própria música.** Adicione quantas pastas quiser, com as subpastas, e troque entre elas nas configurações: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
+- **Sua própria música.** Adicione quantas pastas quiser, com as subpastas, ou uma única música para repetir sempre, e troque entre elas na janela: MP3, M4A, AAC, FLAC, WAV e WMA. A ordem aleatória toca todas as músicas uma vez antes de repetir.
 - **Volume equilibrado e transição suave.** Músicas altas e baixas tocam com um volume parecido, e cada uma começa suavemente sobre o fim da anterior.
 - **Escolha onde ela toca.** Siga a saída de áudio do Windows ou escolha outra, como as caixas de som enquanto você usa fones. Se ela for desconectada, a música vai para a saída do Windows até ela voltar.
 - **Atalhos de teclado.** Pause com Ctrl+Alt+F9, pule a música com Ctrl+Alt+F10 e diminua ou aumente o volume com Ctrl+Alt+F11 e Ctrl+Alt+F12. Dá para escolher outras teclas nas configurações.
@@ -37,7 +37,7 @@ Música de fundo que toca quando nada mais está fazendo som e dá lugar quando 
 
 1. Baixe o `Anfin.exe` da [versão mais recente](https://github.com/adrielfig/Anfin/releases/latest) e coloque-o em uma pasta só dele.
 2. Abra-o. Uma lua aparece na bandeja do sistema, perto do relógio: dourada tocando, cinza em descanso.
-3. Clique na lua para abrir a janela, depois na engrenagem, e escolha sua pasta em **Música → Pasta → Adicionar pasta…**. Com o botão direito na lua, você pausa, avança ou sai.
+3. Clique na lua para abrir a janela e escolha sua pasta ou uma música acima do volume, em **Adicionar pasta…** ou **Adicionar música…**. As configurações ficam na engrenagem. Com o botão direito na lua, você pausa, avança ou sai.
 
 O `Anfin.exe` é para a maioria dos PCs, com Windows de 64 bits. Para Windows de 32 bits, use o `Anfin-x86.exe` e, para Windows em ARM, o `Anfin-arm64.exe`. Testado no Windows 10. O programa não é assinado, então o Windows pode mostrar um aviso na primeira vez.
 
@@ -45,7 +45,7 @@ O `Anfin.exe` é para a maioria dos PCs, com Windows de 64 bits. Para Windows de
 
 | Opção | Padrão |
 | --- | --- |
-| Pasta | Sua pasta Músicas |
+| Pasta ou música | Sua pasta Músicas |
 | Volume | 50% |
 | Saída de áudio | Igual ao Windows |
 | Igualar o volume das músicas | Ligado |

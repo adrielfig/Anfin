@@ -1,10 +1,11 @@
 //! Settings, kept in a small text file beside the program.
 
+use crate::playlist::is_song;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Config {
-    /// The folder that plays, which is one of `folders`.
+    /// The folder or the song that plays, which is one of `folders`.
     pub folder: PathBuf,
     pub folders: Vec<PathBuf>,
     pub volume: u32,
@@ -20,8 +21,8 @@ pub struct Config {
     pub resume_after_seconds: u32,
     pub pause_for_microphone: bool,
     pub pause_for_full_screen: bool,
-    /// The first keys of one of `shell::SHORTCUTS`, or "off".
     pub auto_update: bool,
+    /// The first keys of one of `shell::SHORTCUTS`, or "off".
     pub shortcuts: String,
     /// A code from `i18n`, or "auto" to follow Windows.
     pub language: String,
@@ -151,6 +152,14 @@ impl Config {
         .concat()
     }
 
+    /// The chosen folder, or the one that holds the chosen song.
+    pub fn folder_to_open(&self) -> &Path {
+        match self.folder.parent() {
+            Some(parent) if is_song(&self.folder) => parent,
+            _ => &self.folder,
+        }
+    }
+
     pub fn rule(&self, app: &str) -> Rule {
         if contains(&self.ignored_apps, app) {
             Rule::Ignore
@@ -236,6 +245,15 @@ mod tests {
         assert_eq!((c.volume, c.resume_after_seconds), (50, 1));
         assert_eq!(c.ignored_apps, ["OBS64", "é"]);
         assert_eq!(c.rule("obs64"), Rule::Ignore);
+    }
+
+    #[test]
+    fn a_song_opens_the_folder_that_holds_it() {
+        let opened = |folder: &str| {
+            Config { folder: folder.into(), ..Config::default() }.folder_to_open().to_path_buf()
+        };
+        assert_eq!(opened(r"C:\Calm"), PathBuf::from(r"C:\Calm"));
+        assert_eq!(opened(r"C:\Calm\rain.MP3"), PathBuf::from(r"C:\Calm"));
     }
 
     #[test]

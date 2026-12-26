@@ -1,11 +1,13 @@
-//! The tray icon, the folder window, keyboard shortcuts and starting with Windows.
+//! The tray icon, the window to choose music, keyboard shortcuts and starting with Windows.
 
+use crate::playlist::EXTENSIONS;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use windows::Win32::Foundation::{ERROR_SUCCESS, HWND};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::System::Registry::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
+use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, Result, w};
@@ -106,13 +108,20 @@ fn moon(size: i32, [r, g, b]: [u8; 3]) -> Result<HICON> {
     unsafe { CreateIcon(None, size, size, 1, 32, mask.as_ptr(), pixels.as_ptr()) }
 }
 
-pub fn pick_folder(window: HWND, current: &Path, title: &str) -> Option<PathBuf> {
+/// Lets the user choose a song or a folder, starting in `current`.
+pub fn pick(window: HWND, current: &Path, title: &str, song: bool) -> Option<PathBuf> {
     unsafe {
         let dialog: IFileOpenDialog =
             CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
-        dialog
-            .SetOptions(dialog.GetOptions().ok()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)
-            .ok()?;
+        let mut options = dialog.GetOptions().ok()? | FOS_FORCEFILESYSTEM;
+        if song {
+            let types = HSTRING::from(EXTENSIONS.map(|e| format!("*.{e}")).join(";"));
+            let name = PCWSTR(types.as_ptr());
+            dialog.SetFileTypes(&[COMDLG_FILTERSPEC { pszName: name, pszSpec: name }]).ok()?;
+        } else {
+            options |= FOS_PICKFOLDERS;
+        }
+        dialog.SetOptions(options).ok()?;
         let _ = dialog.SetTitle(&HSTRING::from(title));
         if let Ok(item) = SHCreateItemFromParsingName::<_, _, IShellItem>(
             &HSTRING::from(current.as_os_str()),

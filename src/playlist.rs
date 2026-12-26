@@ -1,8 +1,9 @@
 //! The songs of one folder, in order or shuffled. Every song plays once before any repeats.
+//! The folder can also be a single song, which then plays again and again.
 
 use std::path::{Path, PathBuf};
 
-const EXTENSIONS: [&str; 6] = ["mp3", "m4a", "aac", "flac", "wav", "wma"];
+pub const EXTENSIONS: [&str; 6] = ["mp3", "m4a", "aac", "flac", "wav", "wma"];
 
 pub struct Playlist {
     folder: PathBuf,
@@ -58,7 +59,11 @@ impl Playlist {
 
     fn refill(&mut self) {
         let mut songs = Vec::new();
-        collect(&self.folder, &mut songs, 0);
+        if self.folder.is_file() {
+            songs.push(self.folder.clone());
+        } else {
+            collect(&self.folder, &mut songs, 0);
+        }
         songs.sort_by_key(|p| p.to_string_lossy().to_lowercase());
         if self.shuffle {
             for i in (1..songs.len()).rev() {
@@ -97,13 +102,15 @@ fn collect(folder: &Path, out: &mut Vec<PathBuf>, depth: u32) {
             if depth < 16 {
                 collect(&path, out, depth + 1);
             }
-        } else if path
-            .extension()
-            .is_some_and(|e| EXTENSIONS.contains(&e.to_string_lossy().to_lowercase().as_str()))
-        {
+        } else if is_song(&path) {
             out.push(path);
         }
     }
+}
+
+pub fn is_song(path: &Path) -> bool {
+    let extension = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
+    EXTENSIONS.contains(&extension.as_str())
 }
 
 /// File name for display, without the extension or what downloaders add to the end: a
@@ -167,6 +174,17 @@ mod tests {
         let mut list = Playlist::new(dir.clone(), false, 1);
         let names: Vec<String> = (0..5).map(|_| title(&list.next().unwrap())).collect();
         assert_eq!(names, ["a", "b", "C", "a", "b"]);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_single_song_plays_again_and_again() {
+        let dir = folder("single", &["a.mp3", "b.mp3"]);
+        for shuffle in [false, true] {
+            let mut list = Playlist::new(dir.join("b.mp3"), shuffle, 1);
+            let songs: Vec<_> = (0..3).map(|_| list.next()).collect();
+            assert_eq!(songs, vec![Some(dir.join("b.mp3")); 3]);
+        }
         std::fs::remove_dir_all(dir).unwrap();
     }
 

@@ -26,6 +26,7 @@ pub enum Command {
     ToggleShuffle,
     SetFolder(PathBuf),
     AddFolder,
+    AddSong,
     OpenFolder,
     RemoveFolder,
     SetShortcuts(&'static str),
@@ -54,12 +55,17 @@ pub fn carry_out(window: HWND, command: Command) {
         Command::Exit => {
             let _ = unsafe { DestroyWindow(window) };
         }
-        Command::AddFolder => {
-            let current = with_app(|app| (app.config.folder.clone(), app.texts().folder_window));
+        Command::AddFolder | Command::AddSong => {
+            let song = matches!(command, Command::AddSong);
+            let current = with_app(|app| {
+                let t = app.texts();
+                let title = if song { t.song_window } else { t.folder_window };
+                (app.config.folder_to_open().to_path_buf(), title)
+            });
             if let Some((folder, title)) = current
-                && let Some(folder) = shell::pick_folder(window, &folder, title)
+                && let Some(chosen) = shell::pick(window, &folder, title, song)
             {
-                with_app(|app| app.set_folder(folder));
+                with_app(|app| app.set_folder(chosen));
             }
         }
         command => {
@@ -164,13 +170,14 @@ impl App {
             Command::ToggleAutoUpdate => config.auto_update = !config.auto_update,
             Command::CheckForUpdates if self.updated => self.restart(),
             Command::CheckForUpdates => self.look_for_updates(true),
-            Command::OpenFolder => shell::open(&config.folder),
+            Command::OpenFolder => shell::open(config.folder_to_open()),
             Command::ToggleStartWithWindows => {
                 if !shell::set_start_with_windows(!shell::starts_with_windows()) {
                     self.tray.balloon(self.texts().startup_failed);
                 }
             }
-            Command::AddFolder | Command::OpenWindow | Command::Exit => {} // done in `carry_out`
+            // Done in `carry_out`.
+            Command::AddFolder | Command::AddSong | Command::OpenWindow | Command::Exit => {}
         }
         self.save();
         self.refresh();

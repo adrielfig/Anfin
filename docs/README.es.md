@@ -25,7 +25,7 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 - **Reglas para cada aplicación.** Deja que una aplicación pause la música, ignora solo sus notificaciones o ignórala por completo. Con las notificaciones de Discord ignoradas, un aviso no detiene la música, pero una llamada sí.
 - **Respeta las llamadas y la pantalla completa.** Sigue en pausa mientras una aplicación usa el micrófono, para que un silencio en la llamada no traiga la música de vuelta, y mientras un juego o una película ocupa la pantalla. Ambas opciones se pueden desactivar, y puedes ignorar el micrófono de cualquier aplicación.
 - **Funciona con aplicaciones que capturan audio.** Los grabadores de repeticiones y los ecualizadores repiten el sonido del PC, y eso hace que reproductores parecidos paren y vuelvan una y otra vez. Anfin los reconoce y los ignora.
-- **Tu propia música.** Añade todas las carpetas que quieras, con sus subcarpetas, y cambia entre ellas en la configuración: MP3, M4A, AAC, FLAC, WAV y WMA. El orden aleatorio reproduce todas las canciones una vez antes de repetir.
+- **Tu propia música.** Añade todas las carpetas que quieras, con sus subcarpetas, o una sola canción que se repite, y cambia entre ellas en la ventana: MP3, M4A, AAC, FLAC, WAV y WMA. El orden aleatorio reproduce todas las canciones una vez antes de repetir.
 - **Volumen parejo y transiciones suaves.** Las canciones fuertes y las bajas suenan a un volumen parecido, y cada una empieza suavemente sobre el final de la anterior.
 - **Elige dónde suena.** Sigue la salida de audio de Windows o elige otra, como los altavoces mientras usas auriculares. Si se desconecta, la música pasa a la salida de Windows hasta que vuelva.
 - **Atajos de teclado.** Pausa con Ctrl+Alt+F9, salta de canción con Ctrl+Alt+F10 y baja o sube el volumen con Ctrl+Alt+F11 y Ctrl+Alt+F12. Puedes elegir otras teclas en la configuración.
@@ -37,7 +37,7 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 
 1. Descarga `Anfin.exe` de la [última versión](https://github.com/adrielfig/Anfin/releases/latest) y ponlo en una carpeta propia.
 2. Ábrelo. Aparece una luna en la bandeja del sistema, junto al reloj: dorada mientras suena, gris mientras descansa.
-3. Haz clic en la luna para abrir la ventana, luego en el engranaje, y elige tu carpeta en **Música → Carpeta → Añadir carpeta…**. Con clic derecho en la luna puedes pausar, saltar o salir.
+3. Haz clic en la luna para abrir la ventana y elige tu carpeta o una canción encima del volumen, con **Añadir carpeta…** o **Añadir canción…**. En el engranaje está la configuración. Con clic derecho en la luna puedes pausar, saltar o salir.
 
 `Anfin.exe` es para la mayoría de los PC, con Windows de 64 bits. Para Windows de 32 bits usa `Anfin-x86.exe` y para Windows en ARM, `Anfin-arm64.exe`. Probado en Windows 10. El programa no está firmado, así que Windows puede mostrar una advertencia la primera vez.
 
@@ -45,7 +45,7 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 
 | Opción | Valor |
 | --- | --- |
-| Carpeta | Tu carpeta Música |
+| Carpeta o canción | Tu carpeta Música |
 | Volumen | 50 % |
 | Salida de audio | Igual que Windows |
 | Igualar el volumen de las canciones | Activado |

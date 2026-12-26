@@ -25,7 +25,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 - **Des règles pour chaque application.** Laissez une application mettre la musique en pause, ignorez seulement ses notifications ou ignorez-la complètement. Si vous ignorez les notifications de Discord, une alerte n'arrête pas la musique, mais un appel si.
 - **Respecte les appels et le plein écran.** La musique reste en pause tant qu'une application utilise le micro, pour ne pas revenir pendant un silence dans un appel, et tant qu'un jeu ou un film occupe l'écran. Les deux options se désactivent, et le micro de chaque application peut être ignoré.
 - **Compatible avec les applications qui capturent le son.** Les enregistreurs de séquences et les égaliseurs répètent le son du PC, ce qui fait sans cesse s'arrêter et repartir les lecteurs de ce genre. Anfin les reconnaît et les ignore.
-- **Votre propre musique.** Ajoutez autant de dossiers que vous voulez, sous-dossiers compris, et passez de l'un à l'autre dans les paramètres : MP3, M4A, AAC, FLAC, WAV et WMA. La lecture aléatoire joue chaque morceau une fois avant de recommencer.
+- **Votre propre musique.** Ajoutez autant de dossiers que vous voulez, sous-dossiers compris, ou un seul morceau joué en boucle, et passez de l'un à l'autre dans la fenêtre : MP3, M4A, AAC, FLAC, WAV et WMA. La lecture aléatoire joue chaque morceau une fois avant de recommencer.
 - **Volume égal et transitions douces.** Les morceaux forts et faibles sont joués à peu près au même volume, et chacun commence doucement sur la fin du précédent.
 - **Choisissez où elle joue.** Suivez la sortie audio de Windows ou choisissez-en une autre, comme les enceintes pendant que vous portez un casque. Si elle est déconnectée, la musique passe par la sortie de Windows jusqu’à son retour.
 - **Raccourcis clavier.** Mettez en pause avec Ctrl+Alt+F9, passez au morceau suivant avec Ctrl+Alt+F10, et baissez ou augmentez le volume avec Ctrl+Alt+F11 et Ctrl+Alt+F12. Vous pouvez choisir d'autres touches dans les paramètres.
@@ -37,7 +37,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 
 1. Téléchargez `Anfin.exe` depuis la [dernière version](https://github.com/adrielfig/Anfin/releases/latest) et placez-le dans son propre dossier.
 2. Ouvrez-le. Une lune apparaît dans la zone de notification, près de l'horloge : dorée pendant la lecture, grise au repos.
-3. Cliquez sur la lune pour ouvrir la fenêtre, puis sur l'engrenage, et choisissez votre dossier dans **Musique → Dossier → Ajouter un dossier…**. Un clic droit sur la lune permet de mettre en pause, de passer au suivant ou de quitter.
+3. Cliquez sur la lune pour ouvrir la fenêtre et choisissez votre dossier ou un morceau au-dessus du volume, avec **Ajouter un dossier…** ou **Ajouter un morceau…**. L'engrenage ouvre les paramètres. Un clic droit sur la lune permet de mettre en pause, de passer au suivant ou de quitter.
 
 `Anfin.exe` convient à la plupart des PC, avec Windows 64 bits. Pour Windows 32 bits, prenez `Anfin-x86.exe` et pour Windows sur ARM, `Anfin-arm64.exe`. Testé sous Windows 10. Le programme n'est pas signé : Windows peut afficher un avertissement la première fois.
 
@@ -45,7 +45,7 @@ Une musique de fond qui joue quand rien d'autre ne fait de bruit, et qui s'effac
 
 | Réglage | Valeur |
 | --- | --- |
-| Dossier | Votre dossier Musique |
+| Dossier ou morceau | Votre dossier Musique |
 | Volume | 50 % |
 | Sortie audio | Comme Windows |
 | Même volume pour tous les morceaux | Activé |

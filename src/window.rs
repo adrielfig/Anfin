@@ -7,6 +7,7 @@ use crate::canvas::{Align, Canvas, Font, Rect};
 use crate::config::{Rule, contains};
 use crate::i18n::{LANGUAGES, with};
 use crate::menu::{self, Command};
+use crate::playlist::{is_song, title};
 use crate::song::{self, Details};
 use crate::{App, VERSION, shell, update, with_app};
 use std::path::PathBuf;
@@ -36,7 +37,8 @@ const MARGIN: f32 = 20.0;
 
 const COVER: Rect = Rect { x: 68.0, y: 52.0, w: 224.0, h: 224.0 };
 const SEEK: Rect = Rect { x: 32.0, y: 346.0, w: 296.0, h: 20.0 };
-const VOLUME: Rect = Rect { x: 116.0, y: 492.0, w: 128.0, h: 20.0 };
+const FOLDER: Rect = Rect { x: 68.0, y: 444.0, w: 224.0, h: 28.0 };
+const VOLUME: Rect = Rect { x: 116.0, y: 484.0, w: 128.0, h: 20.0 };
 /// The part of the settings that scrolls.
 const PANEL: Rect = Rect { x: 0.0, y: 84.0, w: WIDTH, h: HEIGHT - 84.0 };
 
@@ -80,7 +82,8 @@ type Choice = (String, bool, Command);
 
 #[derive(Clone)]
 struct List {
-    below: Rect,
+    /// What opened the list, which goes below it, or above it if there is no room.
+    control: Rect,
     choices: Vec<Choice>,
 }
 
@@ -492,10 +495,7 @@ impl App {
         view.canvas.line(glyph, button, Font::BigIcon, Align::Center, BACKGROUND);
         view.click(button, run(Command::PauseOrResume));
 
-        if !self.should_play() {
-            let status = Rect::new(MARGIN, 446.0, WIDTH - 2.0 * MARGIN, 30.0);
-            view.canvas.line(&self.status(), status, Font::Small, Align::Center, YELLOW);
-        }
+        self.draw_folder(view);
 
         let speaker = Rect::new(VOLUME.x - 30.0, VOLUME.y, 20.0, VOLUME.h);
         view.canvas.line("\u{e767}", speaker, Font::Icon, Align::Center, MUTED);
@@ -503,6 +503,48 @@ impl App {
         let percent = Rect::new(VOLUME.x + VOLUME.w + 12.0, VOLUME.y, 40.0, VOLUME.h);
         let text = format!("{}%", self.config.volume);
         view.canvas.line(&text, percent, Font::Small, Align::Left, MUTED);
+
+        if !self.should_play() {
+            let status = Rect::new(MARGIN, 510.0, WIDTH - 2.0 * MARGIN, 26.0);
+            view.canvas.line(&self.status(), status, Font::Small, Align::Center, YELLOW);
+        }
+    }
+
+    /// The folder or the song that plays, which opens a list to choose another.
+    fn draw_folder(&self, view: &mut View) {
+        let t = self.texts();
+        let config = &self.config;
+        let name = |folder: &PathBuf| {
+            if !is_song(folder) {
+                let name = folder.file_name().unwrap_or(folder.as_os_str());
+                return name.to_string_lossy().into_owned();
+            }
+            let title = title(folder);
+            if title.is_empty() { t.untitled.into() } else { title }
+        };
+        let mut choices = Vec::new();
+        for folder in &config.folders {
+            let checked = *folder == config.folder;
+            choices.push((name(folder), checked, Command::SetFolder(folder.clone())));
+        }
+        choices.push((t.add_folder.into(), false, Command::AddFolder));
+        choices.push((t.add_song.into(), false, Command::AddSong));
+        choices.push((t.open_folder.into(), false, Command::OpenFolder));
+        if config.folders.len() > 1 {
+            choices.push((t.remove_folder.into(), false, Command::RemoveFolder));
+        }
+
+        let current = name(&config.folder);
+        let color = view.color(FOLDER);
+        let width = view.canvas.measure(&current, Font::Body, WIDTH).0.min(FOLDER.w - 52.0);
+        let text = Rect { x: (WIDTH - width) / 2.0, w: width, ..FOLDER };
+        let symbol = if is_song(&config.folder) { "\u{e8d6}" } else { "\u{ed25}" };
+        let before = Rect { x: text.x - 26.0, w: 20.0, ..FOLDER };
+        let after = Rect { x: text.x + width + 8.0, w: 16.0, ..FOLDER };
+        view.canvas.line(symbol, before, Font::Icon, Align::Center, color);
+        view.canvas.line(&current, text, Font::Body, Align::Left, color);
+        view.canvas.line("\u{e70d}", after, Font::SmallIcon, Align::Center, color);
+        view.click(FOLDER, Click::OpenList(List { control: FOLDER, choices }));
     }
 
     fn draw_settings(&self, view: &mut View) {
@@ -543,21 +585,6 @@ impl App {
     fn draw_music(&self, view: &mut View) {
         let t = self.texts();
         let config = &self.config;
-
-        let name = |folder: &PathBuf| {
-            folder.file_name().unwrap_or(folder.as_os_str()).to_string_lossy().into_owned()
-        };
-        let mut folders = Vec::new();
-        for folder in &config.folders {
-            let checked = *folder == config.folder;
-            folders.push((name(folder), checked, Command::SetFolder(folder.clone())));
-        }
-        folders.push((t.add_folder.into(), false, Command::AddFolder));
-        folders.push((t.open_folder.into(), false, Command::OpenFolder));
-        if config.folders.len() > 1 {
-            folders.push((t.remove_folder.into(), false, Command::RemoveFolder));
-        }
-        view.pick(t.folder, &name(&config.folder), folders);
 
         let automatic = config.output.is_empty();
         let mut output_name = t.automatic;
@@ -836,7 +863,7 @@ impl View {
         let arrow = Rect::new(area.x + width - 16.0, area.y, 16.0, area.h);
         self.canvas.line("\u{e70d}", arrow, Font::SmallIcon, Align::Center, self.color(area));
         self.underline(area);
-        self.setting(area, Click::OpenList(List { below: area, choices }));
+        self.setting(area, Click::OpenList(List { control: area, choices }));
     }
 
     fn button(&mut self, name: &str, text: &str, click: Click) {
@@ -879,12 +906,16 @@ impl View {
         self.click(Rect::new(0.0, 0.0, WIDTH, HEIGHT), Click::CloseList);
 
         let widths = list.choices.iter().map(|c| self.canvas.measure(&c.0, Font::Body, 1000.0).0);
-        let width = (widths.fold(list.below.w, f32::max) + 48.0).min(WIDTH - 2.0 * MARGIN);
+        let width = (widths.fold(list.control.w, f32::max) + 48.0).min(WIDTH - 2.0 * MARGIN);
         let count = list.choices.len() as f32;
         let row_height = ((HEIGHT - 32.0) / count).min(34.0);
         let height = count * row_height + 8.0;
-        let x = list.below.x + list.below.w - width;
-        let y = (list.below.y + list.below.h + 4.0).min(HEIGHT - 12.0 - height);
+        let x = list.control.x + (list.control.w - width) / 2.0;
+        let x = x.min(WIDTH - MARGIN - width);
+        let mut y = list.control.y + list.control.h + 4.0;
+        if y + height > HEIGHT - 12.0 {
+            y = (list.control.y - 4.0 - height).max(12.0);
+        }
         self.canvas.fill(Rect::new(x, y, width, height), 6.0, RAISED);
         for (i, (text, checked, command)) in list.choices.iter().enumerate() {
             let row = Rect::new(x + 4.0, y + 4.0 + i as f32 * row_height, width - 8.0, row_height);

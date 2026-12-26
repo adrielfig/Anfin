@@ -25,7 +25,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 - **Regeln für jede App.** Eine App darf die Musik pausieren, nur ihre Benachrichtigungen werden ignoriert oder sie wird ganz ignoriert. Sind die Benachrichtigungen von Discord ignoriert, stoppt ein Hinweiston die Musik nicht, ein Anruf schon.
 - **Nimmt Rücksicht auf Anrufe und Vollbild.** Die Musik bleibt pausiert, solange eine App das Mikrofon verwendet, damit sie in einer Gesprächspause nicht zurückkommt, und solange ein Spiel oder Film den Bildschirm füllt. Beides lässt sich abschalten, und beim Mikrofon kann jede App ignoriert werden.
 - **Funktioniert mit Apps, die Ton aufnehmen.** Replay-Rekorder und Equalizer geben den Ton des PCs wieder, sodass ähnliche Player ständig stoppen und starten. Anfin erkennt und ignoriert sie.
-- **Deine eigene Musik.** Füge beliebig viele Ordner hinzu, auch mit Unterordnern, und wechsle in den Einstellungen zwischen ihnen: MP3, M4A, AAC, FLAC, WAV und WMA. Die Zufallswiedergabe spielt jeden Titel einmal, bevor sich etwas wiederholt.
+- **Deine eigene Musik.** Füge beliebig viele Ordner hinzu, auch mit Unterordnern, oder einen einzelnen Titel, der sich wiederholt, und wechsle im Fenster zwischen ihnen: MP3, M4A, AAC, FLAC, WAV und WMA. Die Zufallswiedergabe spielt jeden Titel einmal, bevor sich etwas wiederholt.
 - **Ausgeglichen und fließend.** Laute und leise Titel klingen etwa gleich laut, und jeder Titel beginnt sanft über dem Ende des vorigen.
 - **Wähle, wo sie spielt.** Folge der Audioausgabe von Windows oder wähle eine andere, etwa die Lautsprecher, während du Kopfhörer trägst. Wird sie getrennt, läuft die Musik über die Ausgabe von Windows, bis sie wieder da ist.
 - **Tastenkürzel.** Pausiere mit Ctrl+Alt+F9, überspringe einen Titel mit Ctrl+Alt+F10 und verringere oder erhöhe die Lautstärke mit Ctrl+Alt+F11 und Ctrl+Alt+F12. Andere Tasten kannst du in den Einstellungen auswählen.
@@ -37,7 +37,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 
 1. Lade `Anfin.exe` aus der [neuesten Version](https://github.com/adrielfig/Anfin/releases/latest) herunter und lege sie in einen eigenen Ordner.
 2. Öffne sie. Im Infobereich neben der Uhr erscheint ein Mond: golden beim Spielen, grau in Ruhe.
-3. Klicke auf den Mond, um das Fenster zu öffnen, dann auf das Zahnrad, und wähle deinen Ordner unter **Musik → Ordner → Ordner hinzufügen…**. Ein Rechtsklick auf den Mond pausiert, überspringt oder beendet.
+3. Klicke auf den Mond, um das Fenster zu öffnen, und wähle über der Lautstärke deinen Ordner oder einen Titel, mit **Ordner hinzufügen…** oder **Titel hinzufügen…**. Hinter dem Zahnrad sind die Einstellungen. Ein Rechtsklick auf den Mond pausiert, überspringt oder beendet.
 
 `Anfin.exe` ist für die meisten PCs mit 64-Bit-Windows. Für 32-Bit-Windows gibt es `Anfin-x86.exe` und für Windows auf ARM `Anfin-arm64.exe`. Getestet unter Windows 10. Das Programm ist nicht signiert, daher zeigt Windows beim ersten Start eventuell eine Warnung.
 
@@ -45,7 +45,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 
 | Einstellung | Standard |
 | --- | --- |
-| Ordner | Dein Musikordner |
+| Ordner oder Titel | Dein Musikordner |
 | Lautstärke | 50 % |
 | Audioausgabe | Wie Windows |
 | Gleiche Lautstärke für alle Titel | Ein |

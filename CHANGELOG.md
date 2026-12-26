@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0
+
+- **A single song:** choose one song instead of a whole folder, with **Add song…**. It plays again and again, and stays in the list beside your folders.
+- **The folder is easier to change:** the choice moved from the settings to the main window, above the volume.
+
 ## 1.8.0
 
 - **Automatic updates:** Anfin now looks for a new version on GitHub one minute after it starts, and then every 6 hours. It checks the download, installs it and restarts while the music is resting and the window is closed. On by default: to turn it off, use **Settings → General → Update automatically**.
