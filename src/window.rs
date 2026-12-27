@@ -8,7 +8,7 @@ use crate::config::{Rule, contains};
 use crate::i18n::{LANGUAGES, with};
 use crate::menu::{self, Command};
 use crate::playlist::{is_song, title};
-use crate::song::{self, Details};
+use crate::song::{self, Details, Picture};
 use crate::{App, VERSION, shell, update, with_app};
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -49,7 +49,7 @@ const TEXT: u32 = 0xf1f3fc;
 const MUTED: u32 = 0xa9b1d6;
 const YELLOW: u32 = 0xffd479;
 
-static LATEST_DETAILS: Mutex<Option<Details>> = Mutex::new(None);
+static LATEST_DETAILS: Mutex<Option<(Details, Option<Picture>)>> = Mutex::new(None);
 
 #[derive(Clone, Copy, PartialEq)]
 enum Page {
@@ -229,10 +229,9 @@ unsafe extern "system" fn window_proc(window: HWND, msg: u32, wp: WPARAM, lp: LP
         WM_TIMER => redraw(window),
         WM_DETAILS => {
             let details = LATEST_DETAILS.lock().unwrap().take();
-            with_app(|app| {
-                app.log("song details read");
-                app.view.as_mut().map(|view| view.show_details(details))
-            });
+            if let Some((details, cover)) = details {
+                with_view(|view| view.show_details(details, cover));
+            }
         }
         WM_MOUSEMOVE => {
             with_app(|app| app.on_pointer(pointer));
@@ -762,14 +761,17 @@ impl View {
 
     fn load_details(&mut self, cover_size: u32) {
         let Some(song) = self.song.clone() else {
-            self.show_details(None);
+            self.details = None;
+            self.cover = None;
             return;
         };
         let window = self.window.0 as isize;
         std::thread::spawn(move || unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-            let details = song::read(song, cover_size);
-            *LATEST_DETAILS.lock().unwrap() = Some(details);
+            let details = song::read(song);
+            let cover = details.cover.as_ref();
+            let cover = cover.and_then(|cover| song::picture(cover, cover_size).ok());
+            *LATEST_DETAILS.lock().unwrap() = Some((details, cover));
             let window = HWND(window as *mut _);
             if PostMessageW(Some(window), WM_DETAILS, WPARAM(0), LPARAM(0)).is_err() {
                 LATEST_DETAILS.lock().unwrap().take(); // the window was closed
@@ -778,13 +780,12 @@ impl View {
         });
     }
 
-    fn show_details(&mut self, details: Option<Details>) {
-        if details.as_ref().map(|details| &details.path) != self.song.as_ref() {
+    fn show_details(&mut self, details: Details, cover: Option<Picture>) {
+        if Some(&details.path) != self.song.as_ref() {
             return; // from an earlier song
         }
-        let cover = details.as_ref().and_then(|details| details.cover.as_ref());
-        self.cover = cover.and_then(|cover| self.canvas.bitmap(cover).ok());
-        self.details = details.map(|details| Details { cover: None, ..details });
+        self.cover = cover.and_then(|cover| self.canvas.bitmap(&cover).ok());
+        self.details = Some(Details { cover: None, ..details });
         redraw(self.window);
     }
 

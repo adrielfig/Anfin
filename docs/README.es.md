@@ -29,6 +29,7 @@ Música de fondo que suena cuando nada más está sonando y se aparta cuando alg
 - **Volumen parejo y transiciones suaves.** Las canciones fuertes y las bajas suenan a un volumen parecido, y cada una empieza suavemente sobre el final de la anterior.
 - **Elige dónde suena.** Sigue la salida de audio de Windows o elige otra, como los altavoces mientras usas auriculares. Si se desconecta, la música pasa a la salida de Windows hasta que vuelva.
 - **Atajos de teclado.** Pausa con Ctrl+Alt+F9, salta de canción con Ctrl+Alt+F10 y baja o sube el volumen con Ctrl+Alt+F11 y Ctrl+Alt+F12. Puedes elegir otras teclas en la configuración.
+- **Reconocido por otros programas.** El título, el artista, el álbum, la carátula y el progreso de la canción aparecen en los controles multimedia de Windows y en los programas que los leen, que también pueden pausar, saltar de canción y avanzar. Las teclas multimedia del teclado también funcionan.
 - **Ligero.** Un programa pequeño, sin instalador y sin necesidad de otro software. Descansa mientras está en pausa.
 - **Se actualiza solo.** Anfin busca una versión nueva en GitHub, comprueba la descarga y la instala mientras la música descansa. Solo se conecta a internet para esto, y puedes desactivarlo en la configuración.
 - **8 idiomas.** Inglés, alemán, español, francés, portugués, chino, japonés y coreano. Sigue el idioma de Windows o el que elijas.
@@ -72,7 +73,7 @@ La configuración se guarda en `anfin.ini`, junto al programa. Para quitar Anfin
 | En reposo: en pausa por ti | 0,23% | 0,06% | 5,3 MB | 21,6 MB |
 | Reproduciendo, con la ventana abierta | 1,99% | 0,50% | 22,6 MB | 52,8 MB |
 
-Versión 1.8.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Después de abrir la ventana, unos 6 MB quedan en uso hasta que Anfin se reinicia, y buscar actualizaciones añade cerca de 1 MB. Para medir el tuyo, usa PowerShell 7:
+Versión 1.8.0, medida durante 12 segundos en cada estado en un Intel Core i5-2400 con Windows 10. La mayor parte del uso de CPU al reproducir es del propio motor de audio de Windows. Los resultados varían según el PC y la música. Después de abrir la ventana, unos 6 MB quedan en uso hasta que Anfin se reinicia, y buscar actualizaciones añade cerca de 1 MB. La versión 1.10.0 usa cerca de 1 MB más, por los controles multimedia. Para medir el tuyo, usa PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

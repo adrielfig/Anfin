@@ -29,6 +29,7 @@ Background music that plays when nothing else is making sound, and steps aside w
 - **Even and smooth.** Loud and quiet songs play at about the same loudness, and each song begins softly over the end of the last one.
 - **Choose where it plays.** Follow the audio output of Windows or pick another one, such as the speakers while you wear headphones. If it is disconnected, the music goes to the output of Windows until it comes back.
 - **Keyboard shortcuts.** Pause with Ctrl+Alt+F9, skip a song with Ctrl+Alt+F10, and lower or raise the volume with Ctrl+Alt+F11 and Ctrl+Alt+F12. You can pick other keys in the settings.
+- **Known to other programs.** The title, artist, album, cover and progress of the song appear in the media controls of Windows and in the programs that read them, which can also pause, skip and jump. The media keys of the keyboard work too.
 - **Light.** One small program, with no installer and no other software needed. It rests while paused.
 - **Updates itself.** Anfin looks for a new version on GitHub, checks the download and installs it while the music is resting. It goes online only for this, and you can turn it off in the settings.
 - **8 languages.** English, German, Spanish, French, Portuguese, Chinese, Japanese and Korean. It follows the language of Windows, or the one you choose.
@@ -72,7 +73,7 @@ Settings are kept in `anfin.ini`, beside the program. To remove Anfin, turn off 
 | Idle: paused by you | 0.23% | 0.06% | 5.3 MB | 21.6 MB |
 | Playing, with the window open | 1.99% | 0.50% | 22.6 MB | 52.8 MB |
 
-Version 1.8.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. Once the window has been opened, about 6 MB stay in use until Anfin restarts, and looking for updates adds about 1 MB. To measure yours, use PowerShell 7:
+Version 1.8.0, measured over 12 seconds in each state on an Intel Core i5-2400 with Windows 10. Most of the CPU use while playing is the audio engine of Windows itself. Results vary with the PC and the music. Once the window has been opened, about 6 MB stay in use until Anfin restarts, and looking for updates adds about 1 MB. Version 1.10.0 uses about 1 MB more, for the media controls. To measure yours, use PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"

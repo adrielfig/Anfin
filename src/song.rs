@@ -1,4 +1,4 @@
-//! What the window shows about a song: title, artist, album, length and cover, as Windows reads them.
+//! What there is to show about a song: title, artist, album, length and cover, as Windows reads them.
 
 use crate::{playlist, shell};
 use std::path::PathBuf;
@@ -18,7 +18,8 @@ pub struct Details {
     pub artist: String,
     pub album: String,
     pub seconds: f64,
-    pub cover: Option<Picture>,
+    /// The picture as the file has it, such as a JPEG.
+    pub cover: Option<Vec<u8>>,
 }
 
 pub struct Picture {
@@ -29,7 +30,7 @@ pub struct Picture {
 }
 
 /// Can take a while on a slow disk. What the file does not say stays empty.
-pub fn read(path: PathBuf, cover_size: u32) -> Details {
+pub fn read(path: PathBuf) -> Details {
     let name = HSTRING::from(path.as_os_str());
     let item: Option<IShellItem2> = unsafe { SHCreateItemFromParsingName(&name, None) }.ok();
     let item = item.as_ref();
@@ -44,7 +45,7 @@ pub fn read(path: PathBuf, cover_size: u32) -> Details {
         artist: text(&PKEY_Music_Artist),
         album: text(&PKEY_Music_AlbumTitle),
         seconds: length.unwrap_or(0) as f64 / 1e7,
-        cover: item.and_then(|item| cover(item, cover_size).ok()),
+        cover: item.and_then(|item| cover(item).ok()),
         path,
     }
 }
@@ -58,8 +59,7 @@ fn text(item: &IShellItem2, key: &PROPERTYKEY) -> Result<String> {
     }
 }
 
-/// The cover in the file, reduced until its shorter side has this size.
-fn cover(item: &IShellItem2, size: u32) -> Result<Picture> {
+fn cover(item: &IShellItem2) -> Result<Vec<u8>> {
     unsafe {
         let store: IPropertyStore = item.GetPropertyStore(GPS_DEFAULT)?;
         let value = store.GetValue(&PKEY_ThumbnailStream)?;
@@ -67,12 +67,19 @@ fn cover(item: &IShellItem2, size: u32) -> Result<Picture> {
         if value.vt != VT_STREAM {
             return Err(E_FAIL.into());
         }
-        let bytes = shell::read_stream(value.Anonymous.pStream.as_ref().ok_or(E_FAIL)?)?;
+        let mut bytes = shell::read_stream(value.Anonymous.pStream.as_ref().ok_or(E_FAIL)?)?;
         // In some songs, Windows leaves the description of the cover in front of the JPEG or PNG.
         let is_start = |bytes: &[u8]| matches!(bytes, [0xff, 0xd8, 0xff] | [0x89, b'P', b'N']);
         let start = bytes.windows(3).position(is_start).unwrap_or(0);
-        let stream = SHCreateMemStream(Some(&bytes[start..])).ok_or(E_FAIL)?;
+        bytes.drain(..start);
+        Ok(bytes)
+    }
+}
 
+/// Reduces a cover until its shorter side has this size.
+pub fn picture(cover: &[u8], size: u32) -> Result<Picture> {
+    unsafe {
+        let stream = SHCreateMemStream(Some(cover)).ok_or(E_FAIL)?;
         let wic: IWICImagingFactory =
             CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
         let decoder =

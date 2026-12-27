@@ -8,6 +8,7 @@ mod config;
 mod gate;
 mod i18n;
 mod loudness;
+mod media;
 mod menu;
 mod monitor;
 mod player;
@@ -20,6 +21,8 @@ mod window;
 use config::{Config, Rule};
 use gate::{Gate, Reason};
 use i18n::{Language, with};
+use media::Media;
+use menu::Command;
 use monitor::{Monitor, Snapshot};
 use player::{Event, Player};
 use playlist::Playlist;
@@ -45,6 +48,7 @@ const WM_SNAPSHOT: u32 = WM_APP + 1;
 const WM_PLAYER: u32 = WM_APP + 2;
 const WM_ALREADY_OPEN: u32 = WM_APP + 3;
 const WM_UPDATE: u32 = WM_APP + 4;
+const WM_MEDIA: u32 = WM_APP + 5;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -90,6 +94,8 @@ struct App {
     playlist: Playlist,
     player: Player,
     tray: shell::Tray,
+    /// None if this Windows has no media controls.
+    media: Option<Media>,
     /// None while the window is closed.
     view: Option<window::View>,
     /// False while only the user can bring the music back.
@@ -341,7 +347,32 @@ impl App {
         }
 
         let status = self.status();
-        self.tray.show(self.running && self.should_play(), &status);
+        let playing = self.running && self.should_play();
+        self.tray.show(playing, &status);
+        if let (Some(media), Some(song)) = (&mut self.media, self.player.song()) {
+            media.show(song, playing, self.player.position());
+        }
+    }
+
+    fn on_media_event(&mut self, event: media::Event) {
+        match event {
+            media::Event::Play if self.enabled => self.gate.play_soon(),
+            media::Event::Pause if !self.enabled => {}
+            media::Event::Play | media::Event::Pause => self.run_command(Command::PauseOrResume),
+            media::Event::Next => self.run_command(Command::NextSong),
+            media::Event::Previous => self.run_command(Command::PreviousSong),
+            media::Event::Seek(seconds) => {
+                self.player.seek(seconds);
+                self.refresh();
+            }
+            media::Event::Read(details) => {
+                if let Some(media) = &mut self.media
+                    && let Err(e) = media.show_details(&details, self.player.position())
+                {
+                    self.log(&format!("could not show the song in the media controls: {e}"));
+                }
+            }
+        }
     }
 
     fn on_fade_timer(&mut self) {
@@ -479,6 +510,9 @@ unsafe extern "system" fn window_proc(window: HWND, msg: u32, wp: WPARAM, lp: LP
                 with_app(|app| app.on_update(update, wp.0 != 0));
             }
         }
+        WM_MEDIA => {
+            with_app(|app| media::events().into_iter().for_each(|event| app.on_media_event(event)));
+        }
         // Windows is shutting down.
         WM_ENDSESSION => {
             with_app(App::save);
@@ -600,6 +634,7 @@ fn run() -> Result<()> {
             playlist,
             player,
             tray: shell::Tray::new(window, WM_TRAY)?,
+            media: Media::new(window, WM_MEDIA).ok(),
             view: None,
             enabled: true,
             running: false,

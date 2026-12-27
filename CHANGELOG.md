@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0
+
+- **Known to other programs:** the title, artist, album, cover and progress of the song now appear in the media controls of Windows and in the programs that read them. They can also pause, skip and jump, and the media keys of the keyboard work.
+
 ## 1.9.0
 
 - **A single song:** choose one song instead of a whole folder, with **Add song…**. It plays again and again, and stays in the list beside your folders.

@@ -29,6 +29,7 @@ Hintergrundmusik, die spielt, wenn sonst nichts zu hören ist, und Platz macht, 
 - **Ausgeglichen und fließend.** Laute und leise Titel klingen etwa gleich laut, und jeder Titel beginnt sanft über dem Ende des vorigen.
 - **Wähle, wo sie spielt.** Folge der Audioausgabe von Windows oder wähle eine andere, etwa die Lautsprecher, während du Kopfhörer trägst. Wird sie getrennt, läuft die Musik über die Ausgabe von Windows, bis sie wieder da ist.
 - **Tastenkürzel.** Pausiere mit Ctrl+Alt+F9, überspringe einen Titel mit Ctrl+Alt+F10 und verringere oder erhöhe die Lautstärke mit Ctrl+Alt+F11 und Ctrl+Alt+F12. Andere Tasten kannst du in den Einstellungen auswählen.
+- **Von anderen Programmen erkannt.** Titel, Interpret, Album, Cover und Fortschritt des Songs erscheinen in der Mediensteuerung von Windows und in den Programmen, die sie auslesen. Diese können auch pausieren, überspringen und vorspulen. Die Medientasten der Tastatur funktionieren ebenfalls.
 - **Sparsam.** Ein kleines Programm ohne Installation und ohne weitere Software. In der Pause ruht es.
 - **Aktualisiert sich selbst.** Anfin sucht auf GitHub nach einer neuen Version, prüft den Download und installiert sie, während die Musik ruht. Nur dafür geht es ins Internet, und du kannst es in den Einstellungen ausschalten.
 - **8 Sprachen.** Englisch, Deutsch, Spanisch, Französisch, Portugiesisch, Chinesisch, Japanisch und Koreanisch. Anfin folgt der Sprache von Windows oder deiner Auswahl.
@@ -72,7 +73,7 @@ Die Einstellungen liegen in `anfin.ini` neben dem Programm. Zum Entfernen **Mit 
 | Leerlauf: von dir pausiert | 0,23% | 0,06% | 5,3 MB | 21,6 MB |
 | Wiedergabe mit offenem Fenster | 1,99% | 0,50% | 22,6 MB | 52,8 MB |
 
-Version 1.8.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. Wurde das Fenster einmal geöffnet, bleiben etwa 6 MB belegt, bis Anfin neu startet. Die Suche nach Updates braucht etwa 1 MB mehr. So misst du selbst mit PowerShell 7:
+Version 1.8.0, je Zustand 12 Sekunden gemessen auf einem Intel Core i5-2400 mit Windows 10. Der größte Teil der CPU-Last bei der Wiedergabe stammt von der Audio-Engine von Windows selbst. Die Werte hängen vom PC und von der Musik ab. Wurde das Fenster einmal geöffnet, bleiben etwa 6 MB belegt, bis Anfin neu startet. Die Suche nach Updates braucht etwa 1 MB mehr. Version 1.10.0 braucht für die Mediensteuerung etwa 1 MB mehr. So misst du selbst mit PowerShell 7:
 
 ```powershell
 .\scripts\benchmark.ps1 -Music "$HOME\Music"
